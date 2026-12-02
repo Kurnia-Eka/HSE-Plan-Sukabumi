@@ -136,7 +136,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
       <input id="gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
     </label>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama Folder Induk Google Drive
-      <input id="db-root-name" type="text" value="HSE_Plan_Unit_DB">
+      <input id="db-root-name" type="text" value="HSE_Plan_Unit_DB_2">
     </label>
     <div class="alert-warn">
       <b>Aturan Hak Akses &amp; Sesi v2:</b><br>
@@ -203,7 +203,7 @@ const poinFolderName=p=>`${p}. ${PT[p]}`;
 /* ================= AUTENTIKASI & SESI (sessionStorage) ================= */
 const CFG_KEY="hse_plan_v2_gas_cfg";
 const SESSION_KEY="hse_plan_v2_session";
-let GAS_CFG=Object.assign({url:"",rootFolder:"HSE_Plan_Unit_DB"},JSON.parse(localStorage.getItem(CFG_KEY)||"{}"));
+let GAS_CFG=Object.assign({url:"",rootFolder:"HSE_Plan_Unit_DB_2"},JSON.parse(localStorage.getItem(CFG_KEY)||"{}"));
 let AUTH_SESSION=null; // { token, expiresAt, user: { username, displayName, role, allowedUnits } }
 let loginErrorMsg="";
 let isLoggingIn=false;
@@ -476,7 +476,7 @@ async function resolveMediaUrl(id){
 
 async function callGAS(payload,includeToken=true){
   if(!GAS_CFG.url)return null;
-  const bodyObj=Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB"},payload);
+  const bodyObj=Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"},payload);
   if(includeToken&&AUTH_SESSION&&AUTH_SESSION.token){
     bodyObj.token=AUTH_SESSION.token;
   }
@@ -851,7 +851,7 @@ function home(){
   const writable=canEditUnit(unit);
   return`<section class="card row sb">
     <div>
-      <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB")} / ULP ${UN[unit]} / ${$("#bln").value} / [No. Nama Poin]</code></div>
+      <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")} / ULP ${UN[unit]} / ${$("#bln").value} / [No. Nama Poin]</code></div>
       <h1>ULP ${UN[unit]} · ${$("#bln").value}</h1>
       <div class="mu">${RG[unit]} regu · <b>${done} dari 16 poin</b> berstatus Lengkap</div>
     </div>
@@ -1323,7 +1323,7 @@ $("#btn-logout").onclick=()=>performLogout();
 
 const openCfgModal=()=>{
   $("#gas-url").value=GAS_CFG.url||"";
-  $("#db-root-name").value=GAS_CFG.rootFolder||"HSE_Plan_Unit_DB";
+  $("#db-root-name").value=GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2";
   refreshLogoUI();
   $("#cfg-modal").classList.add("open");
 };
@@ -1334,7 +1334,7 @@ $("#logo-reset").onclick=()=>{localStorage.removeItem(LOGO_KEY);refreshLogoUI();
 $("#k3-logo-reset").onclick=()=>{localStorage.removeItem(K3_LOGO_KEY);refreshLogoUI();msg("Logo K3 dikembalikan ke bawaan.")};
 $("#cfg-save").onclick=async()=>{
   GAS_CFG.url=$("#gas-url").value.trim();
-  GAS_CFG.rootFolder=$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB";
+  GAS_CFG.rootFolder=$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB_2";
   localStorage.setItem(CFG_KEY,JSON.stringify(GAS_CFG));
   $("#cfg-modal").classList.remove("open");
   msg(GAS_CFG.url?"Pengaturan koneksi GAS disimpan.":"Pengaturan disimpan.");
@@ -1345,7 +1345,7 @@ $("#cfg-test").onclick=async()=>{
   const u=$("#gas-url").value.trim();
   if(!u){msg("Masukkan URL Web App GAS terlebih dahulu.");return}
   try{
-    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ping",rootFolder:$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB"})});
+    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ping",rootFolder:$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB_2"})});
     const j=await r.json();
     alert(j&&j.ok?"Koneksi ke Google Drive berhasil!":"Respons: "+JSON.stringify(j));
   }catch(e){alert("Gagal terhubung ke GAS: "+(e.message||e))}
