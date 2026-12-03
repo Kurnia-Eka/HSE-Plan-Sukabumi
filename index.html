@@ -122,7 +122,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
           <input id="login-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
         </label>
         <label style="display:flex;flex-direction:column;gap:3px">Nama Folder Induk Drive
-          <input id="login-root-folder" type="text" value="HSE_Plan_Unit_DB">
+          <input id="login-root-folder" type="text" value="HSE_Plan_Unit_DB_2">
         </label>
       </div>
     </details>
@@ -190,11 +190,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
       <input id="gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
     </label>
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama Folder Induk Google Drive
-      <input id="db-root-name" type="text" value="HSE_Plan_Unit_DB">
+      <input id="db-root-name" type="text" value="HSE_Plan_Unit_DB_2">
     </label>
     <div class="alert-warn">
       <b>Aturan Penyimpanan Folder Unit, Bulan &amp; Poin:</b><br>
-      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
+      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
     </div>
     <div class="row sb">
       <button id="cfg-test" class="sec">Uji Koneksi</button>
@@ -453,9 +453,9 @@ async function getK3LogoForPdf(){
 }
 
 /* ================= GOOGLE DRIVE & INDEXEDDB STORAGE LAYER ================= */
-const CFG_KEY="hse_plan_gas_cfg_v1";
-const STATE_CACHE_KEY="hse_plan_state_cache_v1";
-let GAS_CFG=Object.assign({url:"",rootFolder:"HSE_Plan_Unit_DB"},JSON.parse(localStorage.getItem(CFG_KEY)||"{}"));
+const CFG_KEY="hse_plan_gas_cfg_v2";
+const STATE_CACHE_KEY="hse_plan_state_cache_v2";
+let GAS_CFG=Object.assign({url:"",rootFolder:"HSE_Plan_Unit_DB_2"},JSON.parse(localStorage.getItem(CFG_KEY)||"{}"));
 let idb=null;
 
 function openIDB(){
@@ -533,7 +533,7 @@ async function callGAS(payload){
   const res=await fetch(GAS_CFG.url,{
     method:"POST",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB"},payload))
+    body:JSON.stringify(Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"},payload))
   });
   if(!res.ok)throw new Error("HTTP "+res.status);
   return res.json();
@@ -801,7 +801,7 @@ function f2(){
 
 function f3(){
   const S3=PM(unit).p3;
-  return head()+cd("SOP dan Instruksi Kerja",`<div class="mu" style="margin-bottom:8px">Berkas PDF yang diunggah tersimpan di Google Drive dan otomatis muncul tiap bulan. Saat status Poin 3 sudah <b>Lengkap</b> dan Anda menekan <b>Simpan ke Folder Drive</b>, seluruh file PDF prosedur kerja juga ikut disimpan rapi ke dalam folder <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB")} / ULP ${UN[unit]} / ${$("#bln").value} / ${poinFolderName(3)}</code>.</div><div class="tw"><table><tr><th>No</th><th>Judul dokumen</th><th>Berkas</th><th>Aksi</th></tr>`+S3.map((x,i)=>`<tr><td>${i+1}</td><td>${inp(`U.p3.${i}.t`,x.t,"Judul dokumen")}</td><td>${x.id?esc(x.nm)+" · "+szf(x.sz):'<span class="chip c0">Belum ada berkas</span>'}</td><td>${x.id?lnk(x)+" ":""}${upf(`U.p3.${i}`,x.id?"Ganti":"Unggah PDF")} <button data-del="U.p3.${i}">Hapus</button></td></tr>`).join("")+`</table></div><div style="margin-top:10px"><button data-add="U.p3">Tambah dokumen</button></div>`);
+  return head()+cd("SOP dan Instruksi Kerja",`<div class="mu" style="margin-bottom:8px">Berkas PDF yang diunggah tersimpan di Google Drive dan otomatis muncul tiap bulan. Saat status Poin 3 sudah <b>Lengkap</b> dan Anda menekan <b>Simpan ke Folder Drive</b>, seluruh file PDF prosedur kerja juga ikut disimpan rapi ke dalam folder <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")} / ULP ${UN[unit]} / ${$("#bln").value} / ${poinFolderName(3)}</code>.</div><div class="tw"><table><tr><th>No</th><th>Judul dokumen</th><th>Berkas</th><th>Aksi</th></tr>`+S3.map((x,i)=>`<tr><td>${i+1}</td><td>${inp(`U.p3.${i}.t`,x.t,"Judul dokumen")}</td><td>${x.id?esc(x.nm)+" · "+szf(x.sz):'<span class="chip c0">Belum ada berkas</span>'}</td><td>${x.id?lnk(x)+" ":""}${upf(`U.p3.${i}`,x.id?"Ganti":"Unggah PDF")} <button data-del="U.p3.${i}">Hapus</button></td></tr>`).join("")+`</table></div><div style="margin-top:10px"><button data-add="U.p3">Tambah dokumen</button></div>`);
 }
 
 function f4(){
@@ -912,7 +912,7 @@ function home(){
   const done=PL.filter(p=>st(d,p)==2).length;
   return`<section class="card row sb">
     <div>
-      <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Struktur Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB")} / ULP ${UN[unit]} / ${$("#bln").value} / [No. Nama Poin]</code></div>
+      <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Struktur Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")} / ULP ${UN[unit]} / ${$("#bln").value} / [No. Nama Poin]</code></div>
       <h1>ULP ${UN[unit]} · ${$("#bln").value}</h1>
       <div class="mu">${RG[unit]} regu · <b>${done} dari 16 poin</b> berstatus Lengkap</div>
     </div>
@@ -1186,7 +1186,7 @@ function collectPointAttachments(p,u){
   return[];
 }
 
-/* Save completed point PDF & attachments strictly into HSE_Plan_Unit_DB / [Unit] / [Bulan] / [No. Nama Poin] */
+/* Save completed point PDF & attachments strictly into HSE_Plan_Unit_DB_2 / [Unit] / [Bulan] / [No. Nama Poin] */
 async function saveCompletedPointToDrive(p,u=unit){
   const d=doc(u);
   if(p==15)sync15(d,u);
@@ -1436,13 +1436,13 @@ $("#unit").onchange=e=>{unit=+e.target.value;render()};
 $("#bln").onchange=()=>render();
 
 /* Modal Konfigurasi Google Drive & Logo */
-$("#btn-cfg").onclick=()=>{$("#gas-url").value=GAS_CFG.url||"";$("#db-root-name").value=GAS_CFG.rootFolder||"HSE_Plan_Unit_DB";refreshLogoUI();$("#cfg-modal").classList.add("open")};
+$("#btn-cfg").onclick=()=>{$("#gas-url").value=GAS_CFG.url||"";$("#db-root-name").value=GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2";refreshLogoUI();$("#cfg-modal").classList.add("open")};
 $("#cfg-close").onclick=()=>$("#cfg-modal").classList.remove("open");
 $("#logo-reset").onclick=()=>{localStorage.removeItem(LOGO_KEY);refreshLogoUI();msg("Logo dikembalikan ke logo bawaan PT. PLN Services.")};
 $("#k3-logo-reset").onclick=()=>{localStorage.removeItem(K3_LOGO_KEY);refreshLogoUI();msg("Logo K3 dikembalikan ke logo bawaan.")};
 $("#cfg-save").onclick=()=>{
   GAS_CFG.url=$("#gas-url").value.trim();
-  GAS_CFG.rootFolder=$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB";
+  GAS_CFG.rootFolder=$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB_2";
   localStorage.setItem(CFG_KEY,JSON.stringify(GAS_CFG));
   $("#cfg-modal").classList.remove("open");
   msg(GAS_CFG.url?"Pengaturan koneksi Google Drive & Logo disimpan.":"Pengaturan disimpan (URL GAS kosong, mode cache lokal).");
@@ -1452,7 +1452,7 @@ $("#cfg-test").onclick=async()=>{
   const u=$("#gas-url").value.trim();
   if(!u){msg("Masukkan URL Web App GAS terlebih dahulu.");return}
   try{
-    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ping",rootFolder:$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB"})});
+    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ping",rootFolder:$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB_2"})});
     const j=await r.json();
     alert(j&&j.ok?"Koneksi ke Google Drive berhasil! Folder induk siap digunakan.":"Respons GAS: "+JSON.stringify(j));
   }catch(e){alert("Gagal terhubung ke GAS: "+(e.message||e))}
@@ -1708,7 +1708,7 @@ function showLoginScreen(errMsg = ""){
   $("#login-gate").style.display = "flex";
   $("#app-shell").style.display = "none";
   if($("#login-gas-url")) $("#login-gas-url").value = GAS_CFG.url || "";
-  if($("#login-root-folder")) $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB";
+  if($("#login-root-folder")) $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2";
   const lp = $("#login-logo-prev");
   if(lp) lp.innerHTML = `<img src="${getActiveLogoDataUrl()}" alt="Logo PT. PLN Services">`;
   const kp = $("#login-k3-prev");
@@ -1755,7 +1755,7 @@ async function performLogout(reasonMsg = "Anda telah keluar dari sesi aplikasi."
       await fetch(GAS_CFG.url,{
         method:"POST",
         headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({action:"logout",token:tok,rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB"})
+        body:JSON.stringify({action:"logout",token:tok,rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"})
       });
     }catch(e){}
   }
@@ -1767,7 +1767,7 @@ async function performLogout(reasonMsg = "Anda telah keluar dari sesi aplikasi."
 const _rawCallGAS = callGAS;
 callGAS = async function(payload){
   if(!GAS_CFG.url) return null;
-  const bodyObj = Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB"}, payload);
+  const bodyObj = Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"}, payload);
   if(AUTH && AUTH.token && !bodyObj.token){
     bodyObj.token = AUTH.token;
   }
@@ -1882,7 +1882,7 @@ document.addEventListener("submit", async e => {
           action:"login",
           username:uVal,
           password:pVal,
-          rootFolder:GAS_CFG.rootFolder || "HSE_Plan_Unit_DB"
+          rootFolder:GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2"
         })
       });
       const data = await resp.json();
