@@ -795,7 +795,10 @@ const add=(p,l)=>`<div style="margin-top:10px"><button data-add="${p}">${l}</but
 function f1(){
   const R=ROS[unit]||[];
   R.forEach(x=>{if(!x.c)x.c={id:"",nm:"",sz:0,d:"",t:""}});
-  const top=[["m","Manager Unit Layanan"],["k","Koordinator Unit Layanan"],["p","Pengawas K3"]].map(([k,l])=>`<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>${l}</b>${inp(`L.${k}.n`,UL[k].n,"Nama")}${inp(`L.${k}.t`,UL[k].t,"No. Tlp")}<div class="row">${phf(`L.${k}.f`,UL[k].f)}</div></div>`).join("");
+  const top=[["m","Manager Unit Layanan"],["k","Koordinator Unit Layanan"],["p","Pengawas K3"]].map(([k,l])=>{
+  UL[k]=Object.assign({n:"",t:"",f:""},UL[k]||{});
+  return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>${l}</b>${inp(`L.${k}.n`,UL[k].n,"Nama")}${inp(`L.${k}.t`,UL[k].t,"No. Tlp")}<div class="row">${phf(`L.${k}.f`,UL[k].f)}</div></div>`;
+}).join("");
   return head()
     +cd("Unit Layanan (otomatis tampil setiap bulan untuk semua ULP)",`<div class="grid">${top}</div>`)
     +cd("Personil ULP "+UN[unit],`<div class="mu" style="margin-bottom:8px">Data &amp; foto otomatis terisi setiap bulan, sehingga tidak perlu unggah ulang kecuali ada pergantian personil. Saat ada rotasi, tekan <b>Ganti personil</b> (sertifikat lama di Poin 6 otomatis terhapus).</div><div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>No. Tlp</th><th>Foto</th><th>Aksi</th></tr>`+R.map((x,i)=>`<tr><td>${i+1}</td><td>${inp(`R.${i}.n`,x.n,"Nama")}</td><td>${sel(`R.${i}.j`,x.j,JAB,"Jabatan")}</td><td>${inp(`R.${i}.t`,x.t,"No. Tlp")}</td><td>${phf(`R.${i}.f`,x.f)}</td><td>${sw===i?`<span class="mu">Yakin? Sertifikat lama ikut dihapus.</span> <button class="p" data-swok="${i}">Ya, ganti</button> <button data-swno="1">Batal</button>`:`<button data-swap="${i}">Ganti personil</button> <button data-delr="${i}">Hapus</button>`}</td></tr>`).join("")+`</table></div><div style="margin-top:10px"><button data-addr="1">Tambah personil</button></div>`);
@@ -1156,7 +1159,17 @@ function serializeFullState(){
 
 function hydrateFullState(stObj){
   if(!stObj||typeof stObj!=="object")return;
-  if(stObj.UL)UL=Object.assign(UL0(),stObj.UL);
+  if(stObj.UL){
+    const baseUL=UL0();
+    const incomingUL=stObj.UL;
+    UL={
+      m:Object.assign({},baseUL.m,incomingUL.m||{}),
+      k:Object.assign({},baseUL.k,incomingUL.k||{}),
+      p:Object.assign({},baseUL.p,incomingUL.p||{}),
+      c4:Array.isArray(incomingUL.c4)&&incomingUL.c4.length?incomingUL.c4:baseUL.c4,
+      c5:Array.isArray(incomingUL.c5)&&incomingUL.c5.length?incomingUL.c5:baseUL.c5
+    };
+  }
   if(stObj.PERM)for(const u in stObj.PERM)PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
   if(stObj.ROS)for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
   if(stObj.FL)for(const u in stObj.FL)if(Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
