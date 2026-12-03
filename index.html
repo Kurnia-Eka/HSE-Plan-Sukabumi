@@ -194,7 +194,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
     </label>
     <div class="alert-warn">
       <b>Aturan Penyimpanan Folder Unit, Bulan &amp; Poin:</b><br>
-      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
+      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, PDF/Foto Surat Sehat Poin 12, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
     </div>
     <div class="row sb">
       <button id="cfg-test" class="sec">Uji Koneksi</button>
@@ -264,7 +264,6 @@ function buildDefaultPlnServicesLogo(){
   c.width=240;c.height=240;
   const ctx=c.getContext("2d");
 
-  // White rounded badge background
   ctx.fillStyle="#FFFFFF";
   ctx.beginPath();
   ctx.roundRect(6,6,228,228,28);
@@ -273,13 +272,11 @@ function buildDefaultPlnServicesLogo(){
   ctx.strokeStyle="#00A2E9";
   ctx.stroke();
 
-  // PLN Yellow square emblem on left
   ctx.fillStyle="#FFF200";
   ctx.beginPath();
   ctx.roundRect(26,34,74,104,10);
   ctx.fill();
 
-  // Three cyan horizontal waves inside yellow box
   ctx.fillStyle="#00A2E9";
   for(let i=0;i<3;i++){
     const wy=54+i*26;
@@ -292,7 +289,6 @@ function buildDefaultPlnServicesLogo(){
     ctx.fill();
   }
 
-  // Red lightning bolt cutting across yellow box
   ctx.fillStyle="#ED1C24";
   ctx.beginPath();
   ctx.moveTo(76,22);
@@ -304,18 +300,15 @@ function buildDefaultPlnServicesLogo(){
   ctx.closePath();
   ctx.fill();
 
-  // "PLN" bold dark navy text on right
   ctx.fillStyle="#0B3B60";
   ctx.font="900 44px Arial, Helvetica, sans-serif";
   ctx.textBaseline="middle";
   ctx.fillText("PLN",112,72);
 
-  // "SERVICES" subtitle in cyan-blue
   ctx.fillStyle="#0077B6";
   ctx.font="700 20px Arial, Helvetica, sans-serif";
   ctx.fillText("SERVICES",113,108);
 
-  // Bottom green K3 / HSE accent bar
   ctx.fillStyle="#059669";
   ctx.beginPath();
   ctx.roundRect(26,162,188,44,10);
@@ -409,7 +402,6 @@ function buildDefaultK3Logo(){
   ctx.strokeStyle="#059669";
   ctx.stroke();
 
-  // Green safety cross inside gear
   ctx.fillStyle="#059669";
   ctx.fillRect(cx-8,cy-22,16,44);
   ctx.fillRect(cx-22,cy-8,44,16);
@@ -584,13 +576,17 @@ const DL=[["Sisa potongan kabel","kg"],["KWH rusak","pcs"],["MCB rusak","pcs"]],
 const PERM_P12={};
 function getPermP12(u){
   if(!PERM_P12[u]){
-    PERM_P12[u]=(ROS[u]||[]).map(q=>({n:q.n,j:q.j,d:"",f:""}));
+    PERM_P12[u]=(ROS[u]||[]).map(q=>({n:q.n,j:q.j,d:"",f:"",nm:"",mime:""}));
   }
   const R=ROS[u]||[];
   R.forEach(q=>{
     if(q.n&&!PERM_P12[u].some(x=>x.n===q.n)){
-      PERM_P12[u].push({n:q.n,j:q.j,d:"",f:""});
+      PERM_P12[u].push({n:q.n,j:q.j,d:"",f:"",nm:"",mime:""});
     }
+  });
+  PERM_P12[u].forEach(x=>{
+    if(x.nm===undefined)x.nm="";
+    if(x.mime===undefined)x.mime="";
   });
   return PERM_P12[u];
 }
@@ -604,7 +600,7 @@ function blank(){
 }
 function norm(x,u,m){
   const b=blank();x=x||{};
-  x.p7=x.p7||{};x.p7.r=x.p7.r||[];x.p7.b = x.p7.b || { id: "", nm: "", sz: 0, d: "" };
+  x.p7=x.p7||{};x.p7.r=x.p7.r||[];x.p7.b=x.p7.b||{id:"",nm:"",sz:0,d:""};
   x.p8=x.p8||{};x.p8.r=x.p8.r||b.p8.r;x.p8.f=x.p8.f||[];
   x.p9=x.p9||{};x.p9.r=x.p9.r||[];x.p9.f=x.p9.f||[];
   if(!x.p9.r.length&&!x.p9.i){
@@ -649,14 +645,14 @@ const PERM={},blankPerm=()=>({p2:[],p3:[1,2,3,4,5,6,7,8].map(i=>({t:"Dokumen "+i
 function ckt(x){const v=n(x.v);if(!v)return"-";const s=n(x.b)+n(x.x)+n(x.h);if(s!=v)return"Selisih "+(v-s);return(n(x.x)||n(x.h))&&!x.k?"Isi keterangan":"OK"}
 function st(d,p){
   if(p>9||p<7)return st2(d,p);
-  if (p==7) {
-  const r = d.p7.r || [];
-  const b = d.p7.b || {};
-  if (!r.length && !b.id) return 0;
-  const aOk = r.length > 0 && r.every(x => x.f && x.j && x.l);
-  const bOk = Boolean(b.id);
-  return (aOk && bOk) ? 2 : 1;
-}
+  if(p==7){
+    const r=d.p7.r||[];
+    const b=d.p7.b||{};
+    if(!r.length&&!b.id)return 0;
+    const aOk=r.length>0&&r.every(x=>x.f&&x.j&&x.l);
+    const bOk=Boolean(b.id);
+    return(aOk&&bOk)?2:1;
+  }
   if(p==8){const r=d.p8.r.filter(x=>n(x.v)>0);if(!r.length&&!d.p8.f.length)return 0;return r.length&&d.p8.f.length&&r.every(x=>ckt(x)=="OK")?2:1}
   const r=d.p9.r;if(!r.length&&!d.p9.f.length)return 0;return r.length&&d.p9.f.length&&r.every(x=>x.n&&x.a.every(Boolean))?2:1;
 }
@@ -733,6 +729,8 @@ const ref=p=>{
 const inp=(p,v,l,t="text",c="in")=>`<input class="${c}" type="${t}" aria-label="${l}" data-k="${p}" value="${esc(v)}">`;
 const sel=(p,v,o,l)=>`<select class="in" aria-label="${l}" data-k="${p}">${o.map(x=>`<option value="${esc(x)}"${x==v?" selected":""}>${esc(x||"Pilih")}</option>`).join("")}</select>`;
 const upl=(p,m)=>`<label class="btn p" style="display:inline-flex;align-items:center;padding:0 12px;min-height:38px;border-radius:8px;cursor:pointer;font-size:13px">Unggah foto<input type="file" accept="image/*"${m?" multiple":""} data-up="${p}" style="display:none"></label>`;
+const uplDoc=(p,m)=>`<label class="btn p" style="display:inline-flex;align-items:center;padding:0 12px;min-height:38px;border-radius:8px;cursor:pointer;font-size:13px">Unggah berkas<input type="file" accept="image/*,application/pdf"${m?" multiple":""} data-updoc="${p}" style="display:none"></label>`;
+const isPdfAsset=(x,val)=>String(x?.mime||"").includes("pdf")||/\.pdf$/i.test(String(x?.nm||""))||/\.pdf$/i.test(String(val||""))||String(val||"").toLowerCase().includes("pdf");
 function fotos(p,a){
   return`<div class="fs">${a.map((f,i)=>`<div class="fr"><img data-blob="${esc(f)}" alt="Foto eviden"><span>Foto ${i+1}<button data-del="${p}.${i}" aria-label="Hapus foto" style="min-height:26px;padding:0 8px;background:transparent;color:#fff;border-color:#fff;font-size:11px">Hapus</button></span></div>`).join("")}</div>${upl(p,1)}`;
 }
@@ -743,13 +741,13 @@ const COLS={
   "p11.a":[["Nama alat","n","t"],["Fungsi","f","t"],["Jumlah","j","number"]],
   "p11.o":[["Nama","n","t"],["Jabatan","j","t"],["Tugas","t","t"]],
   "p11.m":[["Tanggal","d","date"],["Jenis limbah","n","t"],["Jumlah","v","t"],["Penanganan akhir","t","s",TUJ],["Petugas","o","t"],["Status","s","s",["Belum ditangani","Sudah ditangani"],"Belum ditangani"]],
-  "H":[["Nama","n","t"],["Jabatan","j","s",JAB,"Petugas"],["Tanggal surat","d","date"],["Berlaku sampai","","bs"],["Status","","stt"],["Foto surat","f","photo"]],
+  "H":[["Nama","n","t"],["Jabatan","j","s",JAB,"Petugas"],["Tanggal surat","d","date"],["Berlaku sampai","","bs"],["Status","","stt"],["Berkas surat","f","photo"]],
   "p13.k":[["Jenis","j","s",["Mobil","Motor"],"Mobil"],["No. Pol","p","t"],["Regu","g","t"],["No. Rangka","r","t"],["No. Mesin","e","t"],["No. STNK","n","t"],["Tgl STNK","d","date"],["Berlaku sampai","b","date"]],
   "p13.d":[["No. Pol","p","pol_edit"],["Nama driver","n","t"],["SIM berlaku sampai","b","date"],["Foto SIM","f","photo"]],
   "p13.s":[["No. Pol","p","pol"],["Tanggal service","d","date"],["Perbaikan yang dilakukan","n","t"],["Foto eviden","f","photos"]]
 };
 const mk=p=>{const o={};COLS[p].forEach(c=>{if(c[1])o[c[1]]=c[2]=="photos"?[]:c[4]||""});return o};
-const stt=x=>!x.f?'<span class="chip c0">Belum ada foto</span>':!x.d?'<span class="chip c1">Isi tanggal surat</span>':addm(x.d)<TD?'<span class="chip c0">Kedaluwarsa</span>':'<span class="chip c2">Berlaku</span>';
+const stt=x=>!x.f?'<span class="chip c0">Belum ada berkas</span>':!x.d?'<span class="chip c1">Isi tanggal surat</span>':addm(x.d)<TD?'<span class="chip c0">Kedaluwarsa</span>':'<span class="chip c2">Berlaku</span>';
 
 function grid(path,add){
   const C=COLS[path],R=ref(path+".x")[0];
@@ -761,7 +759,14 @@ function grid(path,add){
     if(t=="pol_edit")return`<td><input class="in" type="text" list="dl-pol" aria-label="${c[0]}" data-k="${p}" value="${esc(x[c[1]])}" placeholder="Ketik / pilih No. Pol"></td>`;
     if(t=="bs")return`<td>${fd(addm(x.d))}</td>`;
     if(t=="stt")return`<td>${stt(x)}</td>`;
-    if(t=="photo")return`<td>${x[c[1]]?`<img class="ph" data-blob="${esc(x[c[1]])}" alt="Foto"> <button data-clr="${p}">Ganti</button>`:upl(p,0)}</td>`;
+    if(t=="photo"){
+      const val=x[c[1]];
+      if(!val)return`<td>${path=="H"?uplDoc(p,0):upl(p,0)}</td>`;
+      if(path=="H"&&isPdfAsset(x,val)){
+        return`<td><a class="btn" href="#" data-view-blob="${esc(val)}">Lihat PDF</a> <button data-clr="${p}">Ganti</button></td>`;
+      }
+      return`<td><img class="ph" data-blob="${esc(val)}" alt="Foto"> <button data-clr="${p}">Ganti</button></td>`;
+    }
     if(t=="photos")return`<td>${fotos(p,x[c[1]])}</td>`;
     return`<td>${inp(p,x[c[1]],c[0],t=="t"?"text":t)}</td>`;
   }).join("")+`<td><button data-del="${path}.${i}">Hapus</button>${path=="p13.k"?`<select class="in" data-mv="${i}" aria-label="Pindahkan ke unit lain" style="margin-top:6px"><option value="">Pindahkan ke...</option>${UN.map((u,j)=>j==unit?"":`<option value="${j}">ULP ${u}</option>`).join("")}</select>`:""}</td></tr>`).join("")+`</table></div><datalist id="dl-pol">${polOpts.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><div style="margin-top:10px"><button data-add="${path}">${add}</button></div>`;
@@ -796,9 +801,9 @@ function f1(){
   const R=ROS[unit]||[];
   R.forEach(x=>{if(!x.c)x.c={id:"",nm:"",sz:0,d:"",t:""}});
   const top=[["m","Manager Unit Layanan"],["k","Koordinator Unit Layanan"],["p","Pengawas K3"]].map(([k,l])=>{
-  UL[k]=Object.assign({n:"",t:"",f:""},UL[k]||{});
-  return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>${l}</b>${inp(`L.${k}.n`,UL[k].n,"Nama")}${inp(`L.${k}.t`,UL[k].t,"No. Tlp")}<div class="row">${phf(`L.${k}.f`,UL[k].f)}</div></div>`;
-}).join("");
+    UL[k]=Object.assign({n:"",t:"",f:""},UL[k]||{});
+    return `<div class="card" style="display:flex;flex-direction:column;gap:8px"><b>${l}</b>${inp(`L.${k}.n`,UL[k].n,"Nama")}${inp(`L.${k}.t`,UL[k].t,"No. Tlp")}<div class="row">${phf(`L.${k}.f`,UL[k].f)}</div></div>`;
+  }).join("");
   return head()
     +cd("Unit Layanan (otomatis tampil setiap bulan untuk semua ULP)",`<div class="grid">${top}</div>`)
     +cd("Personil ULP "+UN[unit],`<div class="mu" style="margin-bottom:8px">Data &amp; foto otomatis terisi setiap bulan, sehingga tidak perlu unggah ulang kecuali ada pergantian personil. Saat ada rotasi, tekan <b>Ganti personil</b> (sertifikat lama di Poin 6 otomatis terhapus).</div><div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>No. Tlp</th><th>Foto</th><th>Aksi</th></tr>`+R.map((x,i)=>`<tr><td>${i+1}</td><td>${inp(`R.${i}.n`,x.n,"Nama")}</td><td>${sel(`R.${i}.j`,x.j,JAB,"Jabatan")}</td><td>${inp(`R.${i}.t`,x.t,"No. Tlp")}</td><td>${phf(`R.${i}.f`,x.f)}</td><td>${sw===i?`<span class="mu">Yakin? Sertifikat lama ikut dihapus.</span> <button class="p" data-swok="${i}">Ya, ganti</button> <button data-swno="1">Batal</button>`:`<button data-swap="${i}">Ganti personil</button> <button data-delr="${i}">Hapus</button>`}</td></tr>`).join("")+`</table></div><div style="margin-top:10px"><button data-addr="1">Tambah personil</button></div>`);
@@ -836,26 +841,27 @@ function f6(){
   }).join("")+`</table></div>`);
 }
 
-function f7() {
-  const d = doc().p7;
-  const b = d.b || { id: "", nm: "", sz: 0, d: "" };
-  const secB = `<section class="card">
+function f7(){
+  const d=doc().p7;
+  const b=d.b||{id:"",nm:"",sz:0,d:""};
+  const secB=`<section class="card">
     <h2>B. Struktur organisasi tanggap darurat (PDF)</h2>
     <div class="mu" style="margin-bottom:8px">Unggah dokumen PDF struktur organisasi tanggap darurat (maks. 2 MB). File akan ikut tersimpan ke folder poin di Google Drive saat status Poin 7 <b>Lengkap</b>.</div>
     <div class="row">
       ${b.id
-        ? `<span><b>${esc(b.nm)}</b> · ${szf(b.sz || 0)} · Diunggah ${fd(b.d)}</span> ${lnk(b)} ${upf("p7.b", "Ganti PDF")} <button data-clrf="p7.b">Hapus</button>`
-        : `${upf("p7.b", "Unggah PDF")} <span class="chip c0">Belum ada berkas PDF</span>`
+        ?`<span><b>${esc(b.nm)}</b> · ${szf(b.sz||0)} · Diunggah ${fd(b.d)}</span> ${lnk(b)} ${upf("p7.b","Ganti PDF")} <button data-clrf="p7.b">Hapus</button>`
+        :`${upf("p7.b","Unggah PDF")} <span class="chip c0">Belum ada berkas PDF</span>`
       }
     </div>
   </section>`;
 
   return head()
-    + `<section class="card"><h2>A. Prasarana keadaan darurat</h2><div class="mu">Foto wajib untuk setiap baris.</div><div class="tw"><table><tr><th>No</th><th>Nama Unit</th><th>Nama Lokasi</th><th>Nama Group</th><th>Nama Jenis</th><th>Status</th><th>Foto</th><th></th></tr>`
-    + d.r.map((x, i) => `<tr><td>${i + 1}</td><td>ULP ${UN[unit]}</td><td>${inp(`p7.r.${i}.l`, x.l, "Lokasi")}</td><td>${inp(`p7.r.${i}.g`, x.g, "Group")}</td><td>${inp(`p7.r.${i}.j`, x.j, "Jenis")}</td><td>${sel(`p7.r.${i}.s`, x.s, ["Baik", "Rusak", "Hilang"], "Status")}</td><td>${x.f ? `<img class="ph" data-blob="${esc(x.f)}" alt="Foto"> <button data-clr="p7.r.${i}.f">Ganti</button>` : upl(`p7.r.${i}.f`, 0)}</td><td><button data-del="p7.r.${i}" aria-label="Hapus baris">Hapus</button></td></tr>`).join("")
-    + `</table></div>${add("p7.r", "Tambah baris")}</section>`
-    + secB;
+    +`<section class="card"><h2>A. Prasarana keadaan darurat</h2><div class="mu">Foto wajib untuk setiap baris.</div><div class="tw"><table><tr><th>No</th><th>Nama Unit</th><th>Nama Lokasi</th><th>Nama Group</th><th>Nama Jenis</th><th>Status</th><th>Foto</th><th></th></tr>`
+    +d.r.map((x,i)=>`<tr><td>${i+1}</td><td>ULP ${UN[unit]}</td><td>${inp(`p7.r.${i}.l`,x.l,"Lokasi")}</td><td>${inp(`p7.r.${i}.g`,x.g,"Group")}</td><td>${inp(`p7.r.${i}.j`,x.j,"Jenis")}</td><td>${sel(`p7.r.${i}.s`,x.s,["Baik","Rusak","Hilang"],"Status")}</td><td>${x.f?`<img class="ph" data-blob="${esc(x.f)}" alt="Foto"> <button data-clr="p7.r.${i}.f">Ganti</button>`:upl(`p7.r.${i}.f`,0)}</td><td><button data-del="p7.r.${i}" aria-label="Hapus baris">Hapus</button></td></tr>`).join("")
+    +`</table></div>${add("p7.r","Tambah baris")}</section>`
+    +secB;
 }
+
 function f8(){
   const d=doc().p8;const G={A:"A. Alat Ukur",B:"B. Alat Kerja"};
   return head()+`<section class="card"><div class="mu">Isi volume kontrak, lalu jumlah baik, rusak, dan hilang (jumlahnya harus sama dengan volume). Kosongkan volume untuk alat yang tidak dipakai.</div><div class="tw"><table><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Volume</th><th>Baik</th><th>Rusak</th><th>Hilang</th><th>Cek</th><th>Keterangan</th><th></th></tr>`+["A","B"].map(g=>{let k=0;return`<tr><th class="g" colspan="10">${G[g]}</th></tr>`+d.r.map((x,i)=>[x,i]).filter(([x])=>x.g==g).map(([x,i])=>`<tr><td>${++k}</td><td>${inp(`p8.r.${i}.n`,x.n,"Uraian")}</td><td>${inp(`p8.r.${i}.s`,x.s,"Satuan","text","in nm")}</td>`+["v","b","x","h"].map(f=>`<td>${inp(`p8.r.${i}.${f}`,x[f],f,"number","in nm")}</td>`).join("")+`<td id="ck${i}">${ckt(x)}</td><td>${inp(`p8.r.${i}.k`,x.k,"Keterangan")}</td><td><button data-del="p8.r.${i}">Hapus</button></td></tr>`).join("")}).join("")+`</table></div><div class="row" style="margin-top:10px"><button data-add="p8.r.A">Tambah alat ukur</button><button data-add="p8.r.B">Tambah alat kerja</button></div></section><section class="card"><h2>Foto eviden (minimal satu)</h2><div class="mu">Boleh beberapa foto saja atau satu foto per regu.</div>${fotos("p8.f",d.f)}</section>`;
@@ -902,7 +908,7 @@ function f11(){
 
 function f12(){
   getPermP12(unit);
-  return head()+cd("Surat keterangan sehat (otomatis terisi setiap bulan)",`<div class="mu" style="margin-bottom:8px">Data pemeriksaan kesehatan tersimpan permanen per unit dan otomatis tampil setiap bulan kecuali ada pembaruan surat sehat atau penambahan personil. Masa berlaku otomatis terhitung 6 bulan dari tanggal surat.</div>`+grid("H","Tambah pegawai"));
+  return head()+cd("Surat keterangan sehat (otomatis terisi setiap bulan)",`<div class="mu" style="margin-bottom:8px">Data pemeriksaan kesehatan tersimpan permanen per unit dan otomatis tampil setiap bulan kecuali ada pembaruan surat sehat atau penambahan personil. Anda dapat mengunggah <b>foto (JPG/PNG)</b> maupun <b>PDF (maks. 2 MB)</b>. Masa berlaku otomatis terhitung 6 bulan dari tanggal surat.</div>`+grid("H","Tambah pegawai"));
 }
 
 function f13(){
@@ -960,7 +966,7 @@ function home(){
         9:"Kondisi APD tiap karyawan beserta foto eviden.",
         10:"Khusus unggah file Excel (.xlsx) Time Line sesuai template baku.",
         11:"Pengelolaan limbah, alat, personil, monitoring & foto dokumentasi.",
-        12:"Surat keterangan sehat pegawai (otomatis terisi setiap bulan).",
+        12:"Surat keterangan sehat pegawai (foto atau PDF, otomatis terisi setiap bulan).",
         13:"Daftar kendaraan, lisensi pengemudi, dan catatan service kendaraan.",
         14:"Minimal 4 kegiatan safety per bulan dengan foto eviden.",
         15:"Foto house keeping semua kendaraan, ruangan kerja, dan gudang.",
@@ -1217,11 +1223,19 @@ function collectPointAttachments(p,u){
   if(p==4)return UL.c4.filter(x=>x.id).map(x=>({id:x.id,filename:"Sertifikat_Pengawas_K3_"+(x.nm||"dokumen.pdf")}));
   if(p==5)return UL.c5.filter(x=>x.id).map(x=>({id:x.id,filename:"Sertifikat_Pengawas_Teknik_"+(x.nm||"dokumen.pdf")}));
   if(p==6)return(ROS[u]||[]).filter(x=>x.c&&x.c.id).map((x,i)=>({id:x.c.id,filename:String(i+1).padStart(2,"0")+"_"+x.n.replace(/[^\w\-. ]+/g,"_")+"_"+(x.c.nm||"Sertifikat.pdf")}));
-  if (p==7 && d.p7 && d.p7.b && d.p7.b.id) {
-  return [{ id: d.p7.b.id, filename: "Struktur_Organisasi_Tanggap_Darurat_" + (d.p7.b.nm || "dokumen.pdf") }];
-}
-if(p==10&&d.p10&&d.p10.fid&&d.p10.fn)return[{id:d.p10.fid,filename:d.p10.fn}];
-return [];
+  if(p==7&&d.p7&&d.p7.b&&d.p7.b.id){
+    return[{id:d.p7.b.id,filename:"Struktur_Organisasi_Tanggap_Darurat_"+(d.p7.b.nm||"dokumen.pdf")}];
+  }
+  if(p==10&&d.p10&&d.p10.fid&&d.p10.fn)return[{id:d.p10.fid,filename:d.p10.fn}];
+  if(p==12){
+    return getPermP12(u)
+      .filter(x=>x.f&&isPdfAsset(x,x.f))
+      .map((x,i)=>({
+        id:x.f,
+        filename:String(i+1).padStart(2,"0")+"_"+(x.n||"Pegawai").replace(/[^\w\-. ]+/g,"_")+"_Surat_Sehat.pdf"
+      }));
+  }
+  return[];
 }
 
 /* Save completed point PDF & attachments strictly into HSE_Plan_Unit_DB_2 / [Unit] / [Bulan] / [No. Nama Poin] */
@@ -1248,7 +1262,6 @@ async function saveCompletedPointToDrive(p,u=unit){
   }
   const b64Pdf=await blobToB64(pdfBlob);
 
-  // Siapkan file lampiran asli (misal PDF JSA Poin 2, Prosedur Kerja Poin 3, Sertifikat Poin 4-6, Excel Poin 10)
   const rawAtts=collectPointAttachments(p,u),attachments=[];
   for(const item of rawAtts){
     if(String(item.id).startsWith("gd_")){
@@ -1297,7 +1310,7 @@ async function saveCompletedPointToDrive(p,u=unit){
 let sw=null;
 const TPL={
   "U.p3":()=>({t:"Dokumen "+(PM(unit).p3.length+1),id:"",nm:"",sz:0,d:""}),
-  "H":()=>({n:"",j:"Petugas",d:"",f:""}),
+  "H":()=>({n:"",j:"Petugas",d:"",f:"",nm:"",mime:""}),
   "p15.r":()=>({t:"Ruangan kerja",i:"",d:"",k:"Baik",n:"",f:[]}),
   "p16.r":()=>({t:"",l:"",v:"1",k:"Baik",f:[]}),
   "p7.r":()=>({l:UN[unit],g:"",j:"",s:"Baik",f:""}),
@@ -1364,6 +1377,34 @@ document.addEventListener("change",async e=>{
     const f=t.files[0];t.value="";
     if(!f)return;
     await handleExcelP10Upload(f);
+    return;
+  }
+
+  /* Upload Foto atau PDF (Poin 12) */
+  if(t.dataset.updoc){
+    const f=t.files[0];t.value="";
+    if(!f)return;
+    if(f.size>2097152){msg("Ukuran "+f.name+" melebihi 2 MB. Kompres dulu lalu unggah ulang.");return}
+    const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name);
+    const isImg=f.type.startsWith("image/")||/\.(jpe?g|png|webp)$/i.test(f.name);
+    if(!isPdf&&!isImg){msg("Hanya file foto (JPG/PNG) atau PDF yang diterima.");return}
+    try{
+      msg("Mengunggah berkas pemeriksaan kesehatan...");
+      const payloadBlob=isImg?await pack(f):f;
+      const outName=isImg?f.name.replace(/\.[^.]+$/,".jpg"):f.name;
+      const outMime=isImg?"image/jpeg":"application/pdf";
+      const id=await uploadAssetToDrive(payloadBlob,outName,outMime,{unit,bulan:$("#bln").value,poin:12,isComplete:false});
+      const[o,k]=ref(t.dataset.updoc);
+      o[k]=id;
+      if(o&&typeof o==="object"){
+        o.nm=outName;
+        o.mime=outMime;
+      }
+      sv();render();
+      msg("Berkas "+outName+" berhasil diunggah.");
+    }catch(err){
+      msg("Gagal mengunggah berkas: "+(err.message||err));
+    }
     return;
   }
 
@@ -1464,7 +1505,15 @@ document.addEventListener("click",async e=>{
     ref(a.join(".")+".x")[0].splice(i,1);
     sv();render();
   }
-  else if(D.clr){const[o,k]=ref(D.clr);o[k]="";sv();render()}
+  else if(D.clr){
+    const[o,k]=ref(D.clr);
+    o[k]="";
+    if(o&&typeof o==="object"){
+      if("nm" in o)o.nm="";
+      if("mime" in o)o.mime="";
+    }
+    sv();render();
+  }
 });
 
 $("#t1").onclick=()=>{tab="home";render()};
@@ -1626,17 +1675,34 @@ async function buildPdfDoc(p,u=unit){
   if(p==4){const c=UL.c4[0];T(["Nama Pengawas K3","Dokumen","Nama berkas","Status"],[[UL.p.n,c.l,c.id?c.nm:"Belum ada",c.id?"Terunggah":"Belum ada"]])}
   if(p==5){const c=UL.c5[0],exp=addy3(c.t);T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Berlaku Sampai (+3 Thn)","Status"],[[UL.k.n,c.l,c.id?c.nm:"Belum ada",fd(c.t),fd(exp),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":"Kedaluwarsa"]])}
   if(p==6){const R=ROS[u]||[];cnt(R.filter(x=>x.c&&x.c.id).length+" dari "+R.length+" pegawai memiliki sertifikat");T(["No","Nama","Jabatan","Nama berkas","Tgl Terbit","Berlaku Sampai (+3 Thn)","Keterangan"],R.map((x,i)=>[i+1,x.n,x.j,x.c&&x.c.id?x.c.nm:"Belum ada",fd(x.c?.t),fd(addy3(x.c?.t)),x.k||""]))}
-  if (p==7) {
-  T(["No", "Nama Unit", "Lokasi", "Group", "Jenis", "Status"], d.p7.r.map((x, i) => [i + 1, "ULP " + UN[u], x.l || "", x.g || "", x.j || "", x.s || ""]));
-  d.p7.r.forEach(x => x.f && ph.push([x.f, x.j || ""]));
-  const bFile = d.p7.b && d.p7.b.id ? d.p7.b.nm : "Belum ada file PDF";
-  T(["Bagian B - Struktur Organisasi Tanggap Darurat", "Berkas PDF"], [["Dokumen Struktur Tanggap Darurat", bFile]]);
-}
+  if(p==7){
+    T(["No","Nama Unit","Lokasi","Group","Jenis","Status"],d.p7.r.map((x,i)=>[i+1,"ULP "+UN[u],x.l||"",x.g||"",x.j||"",x.s||""]));
+    d.p7.r.forEach(x=>x.f&&ph.push([x.f,x.j||""]));
+    const bFile=d.p7.b&&d.p7.b.id?d.p7.b.nm:"Belum ada file PDF";
+    T(["Bagian B - Struktur Organisasi Tanggap Darurat","Berkas PDF"],[["Dokumen Struktur Tanggap Darurat",bFile]]);
+  }
   if(p==8){const b=[];[["A","A. Alat Ukur"],["B","B. Alat Kerja"]].forEach(([g,t])=>{b.push([{content:t,colSpan:8,styles:{fontStyle:"bold"}}]);let k=0;d.p8.r.filter(x=>x.g==g&&n(x.v)>0).forEach(x=>b.push([++k,x.n,x.s,x.v,x.b||0,x.x||0,x.h||0,x.k||""]))});T(["No","Uraian","Sat","Vol","Baik","Rusak","Hilang","Keterangan"],b);d.p8.f.forEach(f=>ph.push([f,""]))}
   if(p==9){T(["No","Nama","Jabatan",...APD,"Ket."],d.p9.r.map((x,i)=>[i+1,x.n,x.j,...x.a,x.k||""]));d.p9.f.forEach(f=>ph.push([f,""]))}
   if(p==10)T(["Tanggal","Tahap","Kegiatan / Rencana","Waktu","Lokasi / Target","Personil, Kendaraan, Alat, Material","Pengendalian K3"],d.p10.r.map(x=>x.h?[fd(x.d),{content:"Libur nasional",colSpan:6}]:[fd(x.d),x.t,x.k,x.w,x.l,x.s,x.c]));
   if(p==11){S("1. Limbah yang dihasilkan");T(["No","Jenis limbah","Jumlah","Satuan"],d.p11.l.map((x,i)=>[i+1,x.n,x.v,x.s]));S("2. Peralatan penanganan");T(["No","Nama alat","Fungsi","Jumlah"],d.p11.a.map((x,i)=>[i+1,x.n,x.f,x.j]));S("3. Personil penanganan");T(["No","Nama","Jabatan","Tugas"],d.p11.o.map((x,i)=>[i+1,x.n,x.j,x.t]));S("4. Monitoring pelaksanaan");T(["Tanggal","Jenis limbah","Jumlah","Penanganan akhir","Petugas","Status"],d.p11.m.map(x=>[fd(x.d),x.n,x.v,x.t,x.o,x.s]));d.p11.f.forEach(f=>ph.push([f,""]))}
-  if(p==12){const R12=getPermP12(u);T(["No","Nama","Jabatan","Tanggal surat","Berlaku sampai","Status"],R12.map((x,i)=>[i+1,x.n,x.j,fd(x.d),fd(addm(x.d)),!x.f?"Belum ada foto":!x.d?"Isi tanggal":addm(x.d)<TD?"Kedaluwarsa":"Berlaku"]));R12.forEach(x=>x.f&&ph.push([x.f,x.n]))}
+  if(p==12){
+    const R12=getPermP12(u);
+    T(
+      ["No","Nama","Jabatan","Tanggal surat","Berlaku sampai","Berkas","Status"],
+      R12.map((x,i)=>[
+        i+1,
+        x.n,
+        x.j,
+        fd(x.d),
+        fd(addm(x.d)),
+        x.f?(x.nm||(isPdfAsset(x,x.f)?"File PDF":"Foto")):"Belum ada",
+        !x.f?"Belum ada berkas":!x.d?"Isi tanggal":addm(x.d)<TD?"Kedaluwarsa":"Berlaku"
+      ])
+    );
+    R12.forEach(x=>{
+      if(x.f&&!isPdfAsset(x,x.f))ph.push([x.f,x.n]);
+    });
+  }
   if(p==13){S("A. Daftar kendaraan");T(["Jenis","No. Pol","Regu","No. Rangka","No. Mesin","No. STNK","Tgl STNK","Berlaku sampai"],d.p13.k.map(x=>[x.j,x.p,x.g,x.r,x.e,x.n,fd(x.d),fd(x.b)]));S("B. Lisensi pengemudi");T(["No. Pol","Nama driver","SIM berlaku sampai"],d.p13.d.map(x=>[x.p,x.n,fd(x.b)]));S("C. Service kendaraan");T(["No. Pol","Tanggal","Perbaikan yang dilakukan"],d.p13.s.map(x=>[x.p,fd(x.d),x.n]));d.p13.d.forEach(x=>x.f&&ph.push([x.f,"SIM "+x.n]));d.p13.s.forEach(x=>x.f.forEach(f=>ph.push([f,"Service "+x.p])))}
   if(p==14){const R=d.p14.r.slice().sort((a,b)=>(a.d||"").localeCompare(b.d||""));T(["No","Tanggal","Kegiatan","Keterangan / topik"],R.map((x,i)=>[i+1,fd(x.d),x.j,x.n]));R.forEach(x=>x.f.forEach(f=>ph.push([f,fd(x.d)+" "+x.j])))}
   if(p==15){sync15(d,u);T(["No","Nama ULP","Jenis objek","Identitas","Tanggal","Kondisi","Keterangan"],d.p15.r.map((x,i)=>[i+1,UN[u],x.a?"Kendaraan":x.t,x.a?vlu(x.p,u):x.i,fd(x.d),x.k,x.n]));d.p15.r.forEach(x=>x.f.forEach(f=>ph.push([f,x.a?x.p:x.i])))}
@@ -1698,7 +1764,7 @@ async function loadFromDrive(){
 
 /* ================= V2 LOGIN, TOKEN SESI & HAK AKSES UNIT ================= */
 const AUTH_SESSION_KEY = "hse_plan_v2_session";
-let AUTH = null; // { token, expiresAt, user: { username, displayName, role, allowedUnits } }
+let AUTH = null;
 
 function readStoredSession(){
   try{
@@ -1805,7 +1871,6 @@ async function performLogout(reasonMsg = "Anda telah keluar dari sesi aplikasi."
   showLoginScreen(reasonMsg);
 }
 
-// Override callGAS untuk menyertakan token sesi dan menangani sesi kedaluwarsa (UNAUTHORIZED)
 const _rawCallGAS = callGAS;
 callGAS = async function(payload){
   if(!GAS_CFG.url) return null;
@@ -1827,7 +1892,6 @@ callGAS = async function(payload){
   return json;
 };
 
-// Cegah perubahan data / unggah / simpan Drive jika user tidak memiliki hak edit pada unit aktif
 const _origSaveAllState = saveAllState;
 saveAllState = function(){
   if(!canEditUnit(unit)){
@@ -1846,7 +1910,6 @@ saveCompletedPointToDrive = async function(p, u = unit){
   return _origSaveCompletedPointToDrive(p, u);
 };
 
-// Tangkap mutasi input/change/click yang mengubah data bila di luar hak unit
 document.addEventListener("input", e => {
   if(e.target && e.target.dataset && e.target.dataset.k && !canEditUnit(unit)){
     e.target.value = e.target.defaultValue;
@@ -1863,7 +1926,7 @@ document.addEventListener("change", e => {
     render();
     return;
   }
-  const isMutationControl = Boolean(t.dataset.up || t.dataset.upx || t.dataset.upf || t.dataset.mv !== undefined);
+  const isMutationControl = Boolean(t.dataset.up || t.dataset.updoc || t.dataset.upx || t.dataset.upf || t.dataset.mv !== undefined);
   if(isMutationControl && !canEditUnit(unit)){
     t.value = "";
     msg("Akses ditolak: Anda tidak dapat mengunggah atau memindahkan data untuk ULP " + UN[unit] + ".");
@@ -1882,7 +1945,6 @@ document.addEventListener("click", e => {
   }
 }, true);
 
-// Tambahkan banner informasi hak akses di atas form/home bila user ULP melihat unit lain atau sedang mengisi unitnya
 const _origRender = render;
 render = function(){
   _origRender();
@@ -1948,7 +2010,6 @@ document.addEventListener("submit", async e => {
   }
 });
 
-// Hapus token sesi otomatis saat tab/jendela browser ditutup atau halaman dibongkar
 window.addEventListener("pagehide", () => {
   sessionStorage.removeItem(AUTH_SESSION_KEY);
 });
@@ -1956,7 +2017,6 @@ window.addEventListener("beforeunload", () => {
   sessionStorage.removeItem(AUTH_SESSION_KEY);
 });
 
-// Ganti bootstrap awal agar selalu melewati gerbang login + sesi token
 (async()=>{
   refreshLogoUI();
   await openIDB();
