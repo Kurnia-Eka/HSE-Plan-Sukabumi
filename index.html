@@ -1165,7 +1165,7 @@ function serializeFullState(){
 
 function hydrateFullState(stObj){
   if(!stObj||typeof stObj!=="object")return;
-  if(stObj.UL){
+  if(stObj.UL&&typeof stObj.UL==="object"){
     const baseUL=UL0();
     const incomingUL=stObj.UL;
     UL={
@@ -1176,14 +1176,25 @@ function hydrateFullState(stObj){
       c5:Array.isArray(incomingUL.c5)&&incomingUL.c5.length?incomingUL.c5:baseUL.c5
     };
   }
-  if(stObj.PERM)for(const u in stObj.PERM)PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
-  if(stObj.ROS)for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
-  if(stObj.FL)for(const u in stObj.FL)if(Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
-  if(stObj.PERM_P12)for(const u in stObj.PERM_P12)if(Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
-  if(stObj.docs){
+  if(stObj.PERM&&typeof stObj.PERM==="object"){
+    for(const u in stObj.PERM)PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
+  }
+  if(stObj.ROS&&typeof stObj.ROS==="object"){
+    for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
+  }
+  if(stObj.FL&&typeof stObj.FL==="object"){
+    for(const u in stObj.FL)if(Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
+  }
+  if(stObj.PERM_P12&&typeof stObj.PERM_P12==="object"){
+    for(const u in stObj.PERM_P12)if(Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
+  }
+  if(stObj.docs&&typeof stObj.docs==="object"){
     for(const k in stObj.docs){
-      const u=+k.split("_")[1],m=k.split("_")[0];
-      docs[k]=norm(stObj.docs[k],u,m);
+      const parts=k.split("_");
+      if(parts.length>=2){
+        const u=+parts[1],m=parts[0];
+        docs[k]=norm(stObj.docs[k],u,m);
+      }
     }
   }
 }
@@ -1408,7 +1419,7 @@ document.addEventListener("change",async e=>{
     return;
   }
 
-  /* Upload PDF (Poin 2, 3, 4, 5, 6) */
+  /* Upload PDF (Poin 2, 3, 4, 5, 6, 7B) */
   if(t.dataset.upf){
     const f=t.files[0];if(!f)return;
     if(f.size>2097152){msg("Ukuran "+f.name+" melebihi 2 MB. Kompres dulu lalu unggah ulang.");t.value="";return}
@@ -1744,20 +1755,22 @@ async function loadFromDrive(){
   try{
     const resp=await callGAS({action:"loadState"});
     if(resp&&resp.ok){
-      if(resp.state){
-        hydrateFullState(resp.state);
+      const stData=resp.state;
+      const hasData=stData&&typeof stData==="object"&&(stData.UL||stData.docs||stData.PERM_P12||stData.ROS||stData.PERM||stData.FL);
+      if(hasData){
+        hydrateFullState(stData);
         localStorage.setItem(STATE_CACHE_KEY,JSON.stringify(serializeFullState()));
       }
       unit=enforceUnitSelectionAccess(unit);
       if($("#unit"))$("#unit").value=String(unit);
       render();
-      msg("Database Google Drive berhasil dimuat.");
+      msg(hasData?"Database Google Drive berhasil dimuat.":"Database Google Drive kosong/baru, memakai data lokal.");
     }else{
       msg("Gagal memuat data dari Drive: "+(resp&&resp.error?resp.error:"Respons tidak valid"));
     }
   }catch(e){
     if(String(e&&e.message)!=="UNAUTHORIZED"){
-      msg("Gagal memuat data dari Google Drive: "+(e&&e.message?e.message:String(e)));
+      msg("Gagal memuat data dari Google Drive: "+(e.message?e.message:String(e)));
     }
   }
 }
@@ -2008,13 +2021,6 @@ document.addEventListener("submit", async e => {
       if(btn) btn.disabled = false;
     }
   }
-});
-
-window.addEventListener("pagehide", () => {
-  sessionStorage.removeItem(AUTH_SESSION_KEY);
-});
-window.addEventListener("beforeunload", () => {
-  sessionStorage.removeItem(AUTH_SESSION_KEY);
 });
 
 (async()=>{
