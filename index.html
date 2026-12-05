@@ -1774,6 +1774,310 @@ async function loadFromDrive(){
     }
   }
 }
+  <!-- ================= KOMPONEN TANGGAL FLEKSIBEL (DROPDOWN + KETIK MANUAL) ================= -->
+<style>
+  .tgl-combo-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tgl-combo-field {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .tgl-combo-field input.tgl-manual-input {
+    width: 62px;
+    border: none;
+    outline: none;
+    padding: 5px 6px;
+    font-size: 13px;
+    text-align: center;
+    background: transparent;
+  }
+  .tgl-combo-field input.tgl-manual-input.tgl-year-input {
+    width: 76px;
+  }
+  .tgl-combo-field select.tgl-quick-select {
+    border: none;
+    border-left: 1px solid #e2e8f0;
+    background: #f8fafc;
+    padding: 5px 4px;
+    font-size: 12px;
+    color: #334155;
+    cursor: pointer;
+    outline: none;
+  }
+  .tgl-combo-field:focus-within {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+  }
+</style>
+
+<script>
+(function () {
+  const TARGET_POINTS = new Set([5, 6, 11, 12, 13, 14, 15]);
+  const MONTH_NAMES = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  function pad2(n) {
+    const num = parseInt(String(n || "").replace(/\D/g, ""), 10);
+    if (!num || num < 1) return "";
+    return String(num).padStart(2, "0");
+  }
+
+  function daysInMonth(month, year) {
+    const m = parseInt(month, 10);
+    const y = parseInt(year, 10) || 2026;
+    if (!m || m < 1 || m > 12) return 31;
+    return new Date(y, m, 0).getDate();
+  }
+
+  function normalizeDateParts(dayRaw, monthRaw, yearRaw) {
+    let y = String(yearRaw || "").replace(/\D/g, "").slice(0, 4);
+    if (y.length === 2) {
+      const yy = parseInt(y, 10);
+      y = String(yy >= 70 ? 1900 + yy : 2000 + yy);
+    }
+    const yearNum = parseInt(y, 10);
+    const validYear = (y.length === 4 && yearNum >= 1990 && yearNum <= 2099) ? y : "";
+
+    let mNum = parseInt(String(monthRaw || "").replace(/\D/g, ""), 10);
+    if (!mNum && monthRaw) {
+      const lower = String(monthRaw).trim().toLowerCase();
+      const idx = MONTH_NAMES.findIndex(function (name) {
+        return name.toLowerCase().startsWith(lower);
+      });
+      if (idx >= 0) mNum = idx + 1;
+    }
+    if (mNum > 12) mNum = 12;
+    if (mNum < 1) mNum = NaN;
+    const monthStr = !isNaN(mNum) ? String(mNum).padStart(2, "0") : "";
+
+    const maxD = daysInMonth(monthStr || "12", validYear || "2026");
+    let dNum = parseInt(String(dayRaw || "").replace(/\D/g, ""), 10);
+    if (!isNaN(dNum)) {
+      if (dNum > maxD) dNum = maxD;
+      if (dNum < 1) dNum = 1;
+    }
+    const dayStr = !isNaN(dNum) ? String(dNum).padStart(2, "0") : "";
+
+    const iso = (validYear && monthStr && dayStr) ? (validYear + "-" + monthStr + "-" + dayStr) : "";
+    return { day: dayStr, month: monthStr, year: validYear, iso: iso };
+  }
+
+  function splitIsoDate(val) {
+    const s = String(val || "").trim();
+    const m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (!m) return { day: "", month: "", year: "" };
+    return {
+      year: m[1],
+      month: String(parseInt(m[2], 10)).padStart(2, "0"),
+      day: String(parseInt(m[3], 10)).padStart(2, "0")
+    };
+  }
+
+  function dispatchNativeChange(el) {
+    if (!el) return;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function enhanceDateInput(inputEl) {
+    if (!inputEl || inputEl.dataset.tglEnhanced === "1") return;
+    inputEl.dataset.tglEnhanced = "1";
+
+    const initial = splitIsoDate(inputEl.value);
+    const wrapper = document.createElement("div");
+    wrapper.className = "tgl-combo-group";
+    inputEl.style.display = "none";
+
+    // 1. Tanggal (DD)
+    const dayBox = document.createElement("div");
+    dayBox.className = "tgl-combo-field";
+    const dayInput = document.createElement("input");
+    dayInput.type = "text";
+    dayInput.inputMode = "numeric";
+    dayInput.maxLength = 2;
+    dayInput.placeholder = "Tgl";
+    dayInput.className = "tgl-manual-input";
+    dayInput.value = initial.day;
+
+    const daySelect = document.createElement("select");
+    daySelect.className = "tgl-quick-select";
+    daySelect.innerHTML = `<option value="">DD</option>` + Array.from({ length: 31 }, (_, i) => {
+      const v = String(i + 1).padStart(2, "0");
+      return `<option value="${v}">${v}</option>`;
+    }).join("");
+    daySelect.value = initial.day;
+    dayBox.appendChild(dayInput);
+    dayBox.appendChild(daySelect);
+
+    // 2. Bulan (MM)
+    const monthBox = document.createElement("div");
+    monthBox.className = "tgl-combo-field";
+    const monthInput = document.createElement("input");
+    monthInput.type = "text";
+    monthInput.inputMode = "numeric";
+    monthInput.maxLength = 12;
+    monthInput.placeholder = "Bln";
+    monthInput.className = "tgl-manual-input";
+    monthInput.value = initial.month;
+
+    const monthSelect = document.createElement("select");
+    monthSelect.className = "tgl-quick-select";
+    monthSelect.innerHTML = `<option value="">MM</option>` + MONTH_NAMES.map((name, idx) => {
+      const v = String(idx + 1).padStart(2, "0");
+      return `<option value="${v}">${v} - ${name.slice(0, 3)}</option>`;
+    }).join("");
+    monthSelect.value = initial.month;
+    monthBox.appendChild(monthInput);
+    monthBox.appendChild(monthSelect);
+
+    // 3. Tahun (YYYY)
+    const yearBox = document.createElement("div");
+    yearBox.className = "tgl-combo-field";
+    const yearInput = document.createElement("input");
+    yearInput.type = "text";
+    yearInput.inputMode = "numeric";
+    yearInput.maxLength = 4;
+    yearInput.placeholder = "Tahun";
+    yearInput.className = "tgl-manual-input tgl-year-input";
+    yearInput.value = initial.year;
+
+    const yearSelect = document.createElement("select");
+    yearSelect.className = "tgl-quick-select";
+    const years = [];
+    for (let y = 2032; y >= 2020; y--) years.push(String(y));
+    yearSelect.innerHTML = `<option value="">YYYY</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+    yearSelect.value = years.includes(initial.year) ? initial.year : "";
+    yearBox.appendChild(yearInput);
+    yearBox.appendChild(yearSelect);
+
+    function syncFromControls(commitToHidden) {
+      const norm = normalizeDateParts(dayInput.value, monthInput.value, yearInput.value);
+      if (commitToHidden) {
+        if (norm.day) {
+          dayInput.value = norm.day;
+          daySelect.value = norm.day;
+        }
+        if (norm.month) {
+          monthInput.value = norm.month;
+          monthSelect.value = norm.month;
+        }
+        if (norm.year) {
+          yearInput.value = norm.year;
+          yearSelect.value = years.includes(norm.year) ? norm.year : "";
+        }
+        const nextIso = norm.iso || "";
+        if (inputEl.value !== nextIso) {
+          inputEl.value = nextIso;
+          dispatchNativeChange(inputEl);
+        }
+      }
+    }
+
+    daySelect.addEventListener("change", function () {
+      dayInput.value = daySelect.value;
+      syncFromControls(true);
+    });
+    monthSelect.addEventListener("change", function () {
+      monthInput.value = monthSelect.value;
+      syncFromControls(true);
+    });
+    yearSelect.addEventListener("change", function () {
+      yearInput.value = yearSelect.value;
+      syncFromControls(true);
+    });
+
+    [dayInput, monthInput, yearInput].forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        if (inp === dayInput) daySelect.value = pad2(inp.value);
+        if (inp === monthInput) {
+          const mNorm = normalizeDateParts("", inp.value, yearInput.value);
+          if (mNorm.month) monthSelect.value = mNorm.month;
+        }
+        if (inp === yearInput && inp.value.length === 4) {
+          yearSelect.value = years.includes(inp.value) ? inp.value : "";
+        }
+        const maybeNorm = normalizeDateParts(dayInput.value, monthInput.value, yearInput.value);
+        if (maybeNorm.iso && inputEl.value !== maybeNorm.iso) {
+          inputEl.value = maybeNorm.iso;
+          dispatchNativeChange(inputEl);
+        }
+      });
+
+      inp.addEventListener("blur", function () {
+        syncFromControls(true);
+      });
+
+      inp.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          syncFromControls(true);
+          inp.blur();
+        }
+      });
+    });
+
+    wrapper.appendChild(dayBox);
+    wrapper.appendChild(monthBox);
+    wrapper.appendChild(yearBox);
+    inputEl.parentNode.insertBefore(wrapper, inputEl.nextSibling);
+  }
+
+  function isInsideTargetPoint(el) {
+    const host = el.closest("[data-poin], [data-point], [id*='poin'], [id*='point'], .poin-panel, .point-section");
+    if (!host) return false;
+    const text = (host.getAttribute("data-poin") || host.getAttribute("data-point") || host.id || "").toLowerCase();
+    for (const p of TARGET_POINTS) {
+      if (
+        text === String(p) ||
+        text.includes("poin-" + p) ||
+        text.includes("poin_" + p) ||
+        text.includes("poin" + p) ||
+        text.includes("point-" + p) ||
+        text.includes("point_" + p) ||
+        text.includes("point" + p)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function scanAndEnhanceDates() {
+    document.querySelectorAll("input[type='date']").forEach(function (el) {
+      if (isInsideTargetPoint(el)) {
+        enhanceDateInput(el);
+      }
+    });
+  }
+
+  const observer = new MutationObserver(function () {
+    scanAndEnhanceDates();
+  });
+
+  function initFlexibleDateControls() {
+    scanAndEnhanceDates();
+    if (document.body) {
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFlexibleDateControls);
+  } else {
+    initFlexibleDateControls();
+  }
+})();
+</script>
 
 /* ================= V2 LOGIN, TOKEN SESI & HAK AKSES UNIT ================= */
 const AUTH_SESSION_KEY = "hse_plan_v2_session";
