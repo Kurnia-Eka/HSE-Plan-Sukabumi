@@ -1774,7 +1774,275 @@ async function loadFromDrive(){
     }
   }
 }
-  <!-- ================= KOMPONEN TANGGAL FLEKSIBEL (DROPDOWN + KETIK MANUAL) ================= -->
+ 
+/* ================= V2 LOGIN, TOKEN SESI & HAK AKSES UNIT ================= */
+const AUTH_SESSION_KEY = "hse_plan_v2_session";
+let AUTH = null;
+
+function readStoredSession(){
+  try{
+    const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.token || !parsed.expiresAt || Date.now() > Number(parsed.expiresAt)){
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      return null;
+    }
+    return parsed;
+  }catch(e){
+    return null;
+  }
+}
+
+function writeStoredSession(sess){
+  AUTH = sess;
+  if(sess){
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sess));
+  }else{
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+  }
+}
+
+function isUnitLay(userObj = AUTH?.user){
+  return Boolean(userObj && userObj.role === "unit_layanan");
+}
+
+function canEditUnit(uIdx = unit){
+  if(!AUTH || !AUTH.user) return false;
+  if(isUnitLay(AUTH.user)) return true;
+  const uName = UN[uIdx];
+  return Array.isArray(AUTH.user.allowedUnits) && AUTH.user.allowedUnits.includes(uName);
+}
+
+function enforceUnitSelectionAccess(requestedIdx){
+  if(!AUTH || !AUTH.user) return 0;
+  if(isUnitLay(AUTH.user)){
+    const idx = Number(requestedIdx);
+    return (idx >= 0 && idx < UN.length) ? idx : 0;
+  }
+  const allowedName = (AUTH.user.allowedUnits && AUTH.user.allowedUnits[0]) || "";
+  const found = UN.findIndex(x => x.toLowerCase() === String(allowedName).toLowerCase());
+  return found >= 0 ? found : 0;
+}
+
+function showLoginScreen(errMsg = ""){
+  $("#login-gate").style.display = "flex";
+  $("#app-shell").style.display = "none";
+  if($("#login-gas-url")) $("#login-gas-url").value = GAS_CFG.url || "";
+  if($("#login-root-folder")) $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2";
+  const lp = $("#login-logo-prev");
+  if(lp) lp.innerHTML = `<img src="${getActiveLogoDataUrl()}" alt="Logo PT. PLN Services">`;
+  const kp = $("#login-k3-prev");
+  if(kp) kp.innerHTML = `<img src="${getActiveK3LogoDataUrl()}" alt="Logo K3">`;
+  const errEl = $("#login-err");
+  if(errEl){
+    if(errMsg){
+      errEl.textContent = errMsg;
+      errEl.classList.add("show");
+    }else{
+      errEl.textContent = "";
+      errEl.classList.remove("show");
+    }
+  }
+}
+
+function showAppScreen(){
+  $("#login-gate").style.display = "none";
+  $("#app-shell").style.display = "block";
+  const badge = $("#session-user-badge");
+  if(badge && AUTH && AUTH.user){
+    const roleLabel = isUnitLay(AUTH.user)
+      ? "Admin Unit Layanan (Semua ULP)"
+      : "Admin ULP " + (AUTH.user.allowedUnits?.[0] || UN[unit]);
+    badge.textContent = `${AUTH.user.displayName || AUTH.user.username} · ${roleLabel}`;
+  }
+  const unitSel = $("#unit");
+  if(unitSel){
+    unit = enforceUnitSelectionAccess(unit);
+    unitSel.value = String(unit);
+    unitSel.disabled = !isUnitLay(AUTH.user);
+    unitSel.title = isUnitLay(AUTH.user)
+      ? "Pilih unit ULP untuk dikelola"
+      : "Terkunci pada unit ULP Anda (" + UN[unit] + ")";
+  }
+  refreshLogoUI();
+  render();
+}
+
+async function performLogout(reasonMsg = "Anda telah keluar dari sesi aplikasi."){
+  const tok = AUTH?.token;
+  if(tok && GAS_CFG.url){
+    try{
+      await fetch(GAS_CFG.url,{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({action:"logout",token:tok,rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"})
+      });
+    }catch(e){}
+  }
+  writeStoredSession(null);
+  showLoginScreen(reasonMsg);
+}
+
+const _rawCallGAS = callGAS;
+callGAS = async function(payload){
+  if(!GAS_CFG.url) return null;
+  const bodyObj = Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"}, payload);
+  if(AUTH && AUTH.token && !bodyObj.token){
+    bodyObj.token = AUTH.token;
+  }
+  const res = await fetch(GAS_CFG.url,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(bodyObj)
+  });
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  const json = await res.json();
+  if(json && json.ok === false && json.code === "UNAUTHORIZED"){
+    await performLogout(json.error || "Sesi berakhir. Silakan login kembali.");
+    throw new Error(json.error || "UNAUTHORIZED");
+  }
+  return json;
+};
+
+const _origSaveAllState = saveAllState;
+saveAllState = function(){
+  if(!canEditUnit(unit)){
+    msg("Akses ditolak: Akun Anda hanya memiliki hak administrator untuk ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
+    return;
+  }
+  return _origSaveAllState();
+};
+
+const _origSaveCompletedPointToDrive = saveCompletedPointToDrive;
+saveCompletedPointToDrive = async function(p, u = unit){
+  if(!canEditUnit(u)){
+    msg("Akses ditolak: Anda tidak dapat menyimpan data ke folder Drive milik ULP " + UN[u] + ".");
+    return false;
+  }
+  return _origSaveCompletedPointToDrive(p, u);
+};
+
+document.addEventListener("input", e => {
+  if(e.target && e.target.dataset && e.target.dataset.k && !canEditUnit(unit)){
+    e.target.value = e.target.defaultValue;
+    msg("Mode pantau: Anda hanya dapat mengubah data ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
+  }
+}, true);
+
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(!t) return;
+  if(t.id === "unit"){
+    unit = enforceUnitSelectionAccess(t.value);
+    t.value = String(unit);
+    render();
+    return;
+  }
+  const isMutationControl = Boolean(t.dataset.up || t.dataset.updoc || t.dataset.upx || t.dataset.upf || t.dataset.mv !== undefined);
+  if(isMutationControl && !canEditUnit(unit)){
+    t.value = "";
+    msg("Akses ditolak: Anda tidak dapat mengunggah atau memindahkan data untuk ULP " + UN[unit] + ".");
+    e.stopImmediatePropagation();
+  }
+}, true);
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  const D = b.dataset || {};
+  const isMutationBtn = Boolean(D.swap || D.swok || D.addr || D.delr || D.clrf || D.act === "allbaik" || D.add || D.del || D.clr || D.clr10 || D.saveDrive || D.saveAllComplete);
+  if(isMutationBtn && !canEditUnit(unit)){
+    msg("Akses ditolak: Akun Anda hanya dapat mengubah data ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
+    e.stopImmediatePropagation();
+  }
+}, true);
+
+const _origRender = render;
+render = function(){
+  _origRender();
+  if(AUTH && AUTH.user && !isUnitLay(AUTH.user)){
+    const ownName = AUTH.user.allowedUnits?.[0] || "";
+    const appEl = $("#app");
+    if(appEl && !canEditUnit(unit)){
+      const banner = document.createElement("div");
+      banner.className = "ro-banner";
+      banner.innerHTML = `<span><b>Mode Pantau Saja (ULP ${esc(UN[unit])}):</b> Akun Anda terikat pada <b>ULP ${esc(ownName)}</b>. Anda dapat melihat monitoring, namun tidak dapat mengedit atau menyimpan ke folder Drive unit lain.</span>`;
+      appEl.prepend(banner);
+    }
+  }
+};
+
+document.addEventListener("submit", async e => {
+  if(e.target && e.target.id === "login-form"){
+    e.preventDefault();
+    const uVal = ($("#login-user")?.value || "").trim();
+    const pVal = $("#login-pass")?.value || "";
+    const gUrl = ($("#login-gas-url")?.value || "").trim();
+    const gRoot = ($("#login-root-folder")?.value || "").trim();
+    if(gUrl){
+      GAS_CFG.url = gUrl;
+      if(gRoot) GAS_CFG.rootFolder = gRoot;
+      localStorage.setItem(CFG_KEY, JSON.stringify(GAS_CFG));
+    }
+    if(!GAS_CFG.url){
+      showLoginScreen("URL Web App Google Apps Script (/exec) belum diatur. Buka pengaturan endpoint di bawah atau menu Koneksi & Logo.");
+      return;
+    }
+    const btn = $("#btn-login-submit");
+    if(btn) btn.disabled = true;
+    try{
+      const resp = await fetch(GAS_CFG.url,{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body:JSON.stringify({
+          action:"login",
+          username:uVal,
+          password:pVal,
+          rootFolder:GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2"
+        })
+      });
+      const data = await resp.json();
+      if(!data || !data.ok || !data.token){
+        showLoginScreen((data && data.error) ? data.error : "Login gagal. Periksa username dan kata sandi.");
+        return;
+      }
+      writeStoredSession({
+        token: data.token,
+        expiresAt: data.expiresAt,
+        user: data.user
+      });
+      unit = enforceUnitSelectionAccess(0);
+      showAppScreen();
+      await loadFromDrive();
+    }catch(err){
+      showLoginScreen("Gagal menghubungi server login GAS: " + (err && err.message ? err.message : String(err)));
+    }finally{
+      if(btn) btn.disabled = false;
+    }
+  }
+});
+
+(async()=>{
+  refreshLogoUI();
+  await openIDB();
+  const cached = localStorage.getItem(STATE_CACHE_KEY);
+  if(cached){
+    try{hydrateFullState(JSON.parse(cached))}catch(e){}
+  }
+  const existingSess = readStoredSession();
+  if(!existingSess){
+    showLoginScreen("");
+    return;
+  }
+  AUTH = existingSess;
+  unit = enforceUnitSelectionAccess(unit);
+  showAppScreen();
+  if(GAS_CFG.url) await loadFromDrive();
+  else msg("Aplikasi siap. Klik 'Koneksi & Logo' untuk mengatur URL GAS atau mengganti logo kop surat.");
+})();
+</script>
+   <!-- ================= KOMPONEN TANGGAL FLEKSIBEL (DROPDOWN + KETIK MANUAL) ================= -->
 <style>
   .tgl-combo-group {
     display: inline-flex;
@@ -2076,274 +2344,6 @@ async function loadFromDrive(){
   } else {
     initFlexibleDateControls();
   }
-})();
-</script>
-
-/* ================= V2 LOGIN, TOKEN SESI & HAK AKSES UNIT ================= */
-const AUTH_SESSION_KEY = "hse_plan_v2_session";
-let AUTH = null;
-
-function readStoredSession(){
-  try{
-    const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
-    if(!raw) return null;
-    const parsed = JSON.parse(raw);
-    if(!parsed || !parsed.token || !parsed.expiresAt || Date.now() > Number(parsed.expiresAt)){
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      return null;
-    }
-    return parsed;
-  }catch(e){
-    return null;
-  }
-}
-
-function writeStoredSession(sess){
-  AUTH = sess;
-  if(sess){
-    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sess));
-  }else{
-    sessionStorage.removeItem(AUTH_SESSION_KEY);
-  }
-}
-
-function isUnitLay(userObj = AUTH?.user){
-  return Boolean(userObj && userObj.role === "unit_layanan");
-}
-
-function canEditUnit(uIdx = unit){
-  if(!AUTH || !AUTH.user) return false;
-  if(isUnitLay(AUTH.user)) return true;
-  const uName = UN[uIdx];
-  return Array.isArray(AUTH.user.allowedUnits) && AUTH.user.allowedUnits.includes(uName);
-}
-
-function enforceUnitSelectionAccess(requestedIdx){
-  if(!AUTH || !AUTH.user) return 0;
-  if(isUnitLay(AUTH.user)){
-    const idx = Number(requestedIdx);
-    return (idx >= 0 && idx < UN.length) ? idx : 0;
-  }
-  const allowedName = (AUTH.user.allowedUnits && AUTH.user.allowedUnits[0]) || "";
-  const found = UN.findIndex(x => x.toLowerCase() === String(allowedName).toLowerCase());
-  return found >= 0 ? found : 0;
-}
-
-function showLoginScreen(errMsg = ""){
-  $("#login-gate").style.display = "flex";
-  $("#app-shell").style.display = "none";
-  if($("#login-gas-url")) $("#login-gas-url").value = GAS_CFG.url || "";
-  if($("#login-root-folder")) $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2";
-  const lp = $("#login-logo-prev");
-  if(lp) lp.innerHTML = `<img src="${getActiveLogoDataUrl()}" alt="Logo PT. PLN Services">`;
-  const kp = $("#login-k3-prev");
-  if(kp) kp.innerHTML = `<img src="${getActiveK3LogoDataUrl()}" alt="Logo K3">`;
-  const errEl = $("#login-err");
-  if(errEl){
-    if(errMsg){
-      errEl.textContent = errMsg;
-      errEl.classList.add("show");
-    }else{
-      errEl.textContent = "";
-      errEl.classList.remove("show");
-    }
-  }
-}
-
-function showAppScreen(){
-  $("#login-gate").style.display = "none";
-  $("#app-shell").style.display = "block";
-  const badge = $("#session-user-badge");
-  if(badge && AUTH && AUTH.user){
-    const roleLabel = isUnitLay(AUTH.user)
-      ? "Admin Unit Layanan (Semua ULP)"
-      : "Admin ULP " + (AUTH.user.allowedUnits?.[0] || UN[unit]);
-    badge.textContent = `${AUTH.user.displayName || AUTH.user.username} · ${roleLabel}`;
-  }
-  const unitSel = $("#unit");
-  if(unitSel){
-    unit = enforceUnitSelectionAccess(unit);
-    unitSel.value = String(unit);
-    unitSel.disabled = !isUnitLay(AUTH.user);
-    unitSel.title = isUnitLay(AUTH.user)
-      ? "Pilih unit ULP untuk dikelola"
-      : "Terkunci pada unit ULP Anda (" + UN[unit] + ")";
-  }
-  refreshLogoUI();
-  render();
-}
-
-async function performLogout(reasonMsg = "Anda telah keluar dari sesi aplikasi."){
-  const tok = AUTH?.token;
-  if(tok && GAS_CFG.url){
-    try{
-      await fetch(GAS_CFG.url,{
-        method:"POST",
-        headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({action:"logout",token:tok,rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"})
-      });
-    }catch(e){}
-  }
-  writeStoredSession(null);
-  showLoginScreen(reasonMsg);
-}
-
-const _rawCallGAS = callGAS;
-callGAS = async function(payload){
-  if(!GAS_CFG.url) return null;
-  const bodyObj = Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"}, payload);
-  if(AUTH && AUTH.token && !bodyObj.token){
-    bodyObj.token = AUTH.token;
-  }
-  const res = await fetch(GAS_CFG.url,{
-    method:"POST",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(bodyObj)
-  });
-  if(!res.ok) throw new Error("HTTP "+res.status);
-  const json = await res.json();
-  if(json && json.ok === false && json.code === "UNAUTHORIZED"){
-    await performLogout(json.error || "Sesi berakhir. Silakan login kembali.");
-    throw new Error(json.error || "UNAUTHORIZED");
-  }
-  return json;
-};
-
-const _origSaveAllState = saveAllState;
-saveAllState = function(){
-  if(!canEditUnit(unit)){
-    msg("Akses ditolak: Akun Anda hanya memiliki hak administrator untuk ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
-    return;
-  }
-  return _origSaveAllState();
-};
-
-const _origSaveCompletedPointToDrive = saveCompletedPointToDrive;
-saveCompletedPointToDrive = async function(p, u = unit){
-  if(!canEditUnit(u)){
-    msg("Akses ditolak: Anda tidak dapat menyimpan data ke folder Drive milik ULP " + UN[u] + ".");
-    return false;
-  }
-  return _origSaveCompletedPointToDrive(p, u);
-};
-
-document.addEventListener("input", e => {
-  if(e.target && e.target.dataset && e.target.dataset.k && !canEditUnit(unit)){
-    e.target.value = e.target.defaultValue;
-    msg("Mode pantau: Anda hanya dapat mengubah data ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
-  }
-}, true);
-
-document.addEventListener("change", e => {
-  const t = e.target;
-  if(!t) return;
-  if(t.id === "unit"){
-    unit = enforceUnitSelectionAccess(t.value);
-    t.value = String(unit);
-    render();
-    return;
-  }
-  const isMutationControl = Boolean(t.dataset.up || t.dataset.updoc || t.dataset.upx || t.dataset.upf || t.dataset.mv !== undefined);
-  if(isMutationControl && !canEditUnit(unit)){
-    t.value = "";
-    msg("Akses ditolak: Anda tidak dapat mengunggah atau memindahkan data untuk ULP " + UN[unit] + ".");
-    e.stopImmediatePropagation();
-  }
-}, true);
-
-document.addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if(!b) return;
-  const D = b.dataset || {};
-  const isMutationBtn = Boolean(D.swap || D.swok || D.addr || D.delr || D.clrf || D.act === "allbaik" || D.add || D.del || D.clr || D.clr10 || D.saveDrive || D.saveAllComplete);
-  if(isMutationBtn && !canEditUnit(unit)){
-    msg("Akses ditolak: Akun Anda hanya dapat mengubah data ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
-    e.stopImmediatePropagation();
-  }
-}, true);
-
-const _origRender = render;
-render = function(){
-  _origRender();
-  if(AUTH && AUTH.user && !isUnitLay(AUTH.user)){
-    const ownName = AUTH.user.allowedUnits?.[0] || "";
-    const appEl = $("#app");
-    if(appEl && !canEditUnit(unit)){
-      const banner = document.createElement("div");
-      banner.className = "ro-banner";
-      banner.innerHTML = `<span><b>Mode Pantau Saja (ULP ${esc(UN[unit])}):</b> Akun Anda terikat pada <b>ULP ${esc(ownName)}</b>. Anda dapat melihat monitoring, namun tidak dapat mengedit atau menyimpan ke folder Drive unit lain.</span>`;
-      appEl.prepend(banner);
-    }
-  }
-};
-
-document.addEventListener("submit", async e => {
-  if(e.target && e.target.id === "login-form"){
-    e.preventDefault();
-    const uVal = ($("#login-user")?.value || "").trim();
-    const pVal = $("#login-pass")?.value || "";
-    const gUrl = ($("#login-gas-url")?.value || "").trim();
-    const gRoot = ($("#login-root-folder")?.value || "").trim();
-    if(gUrl){
-      GAS_CFG.url = gUrl;
-      if(gRoot) GAS_CFG.rootFolder = gRoot;
-      localStorage.setItem(CFG_KEY, JSON.stringify(GAS_CFG));
-    }
-    if(!GAS_CFG.url){
-      showLoginScreen("URL Web App Google Apps Script (/exec) belum diatur. Buka pengaturan endpoint di bawah atau menu Koneksi & Logo.");
-      return;
-    }
-    const btn = $("#btn-login-submit");
-    if(btn) btn.disabled = true;
-    try{
-      const resp = await fetch(GAS_CFG.url,{
-        method:"POST",
-        headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({
-          action:"login",
-          username:uVal,
-          password:pVal,
-          rootFolder:GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2"
-        })
-      });
-      const data = await resp.json();
-      if(!data || !data.ok || !data.token){
-        showLoginScreen((data && data.error) ? data.error : "Login gagal. Periksa username dan kata sandi.");
-        return;
-      }
-      writeStoredSession({
-        token: data.token,
-        expiresAt: data.expiresAt,
-        user: data.user
-      });
-      unit = enforceUnitSelectionAccess(0);
-      showAppScreen();
-      await loadFromDrive();
-    }catch(err){
-      showLoginScreen("Gagal menghubungi server login GAS: " + (err && err.message ? err.message : String(err)));
-    }finally{
-      if(btn) btn.disabled = false;
-    }
-  }
-});
-
-(async()=>{
-  refreshLogoUI();
-  await openIDB();
-  const cached = localStorage.getItem(STATE_CACHE_KEY);
-  if(cached){
-    try{hydrateFullState(JSON.parse(cached))}catch(e){}
-  }
-  const existingSess = readStoredSession();
-  if(!existingSess){
-    showLoginScreen("");
-    return;
-  }
-  AUTH = existingSess;
-  unit = enforceUnitSelectionAccess(unit);
-  showAppScreen();
-  if(GAS_CFG.url) await loadFromDrive();
-  else msg("Aplikasi siap. Klik 'Koneksi & Logo' untuk mengatur URL GAS atau mengganti logo kop surat.");
 })();
 </script>
 </body>
