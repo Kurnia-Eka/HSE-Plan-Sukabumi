@@ -2042,47 +2042,54 @@ document.addEventListener("submit", async e => {
   else msg("Aplikasi siap. Klik 'Koneksi & Logo' untuk mengatur URL GAS atau mengganti logo kop surat.");
 })();
 </script>
-   <!-- ================= KOMPONEN TANGGAL FLEKSIBEL (DROPDOWN + KETIK MANUAL) ================= -->
+ <!-- ================= KOMPONEN TANGGAL FLEKSIBEL (DROPDOWN + KETIK MANUAL) ================= -->
 <style>
   .tgl-combo-group {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-wrap: nowrap;
   }
   .tgl-combo-field {
     display: inline-flex;
     align-items: center;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #ffffff;
+    border: 1px solid var(--bd2);
+    border-radius: 8px;
+    background: var(--cd);
     overflow: hidden;
+    min-height: 36px;
   }
   .tgl-combo-field input.tgl-manual-input {
-    width: 62px;
+    width: 44px;
+    min-height: 34px;
     border: none;
+    border-radius: 0;
     outline: none;
-    padding: 5px 6px;
+    padding: 4px 4px;
     font-size: 13px;
     text-align: center;
     background: transparent;
+    color: var(--tx);
   }
   .tgl-combo-field input.tgl-manual-input.tgl-year-input {
-    width: 76px;
+    width: 58px;
   }
   .tgl-combo-field select.tgl-quick-select {
+    width: 24px;
+    min-height: 34px;
     border: none;
-    border-left: 1px solid #e2e8f0;
-    background: #f8fafc;
-    padding: 5px 4px;
+    border-left: 1px solid var(--bd);
+    border-radius: 0;
+    background: var(--hd);
+    padding: 0 2px;
     font-size: 12px;
-    color: #334155;
+    color: var(--tx);
     cursor: pointer;
     outline: none;
   }
   .tgl-combo-field:focus-within {
-    border-color: #0284c7;
-    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    border-color: var(--ac);
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
   }
 </style>
 
@@ -2151,16 +2158,19 @@ document.addEventListener("submit", async e => {
     };
   }
 
-  function dispatchNativeChange(el) {
+  function dispatchNativeEvents(el, fireChange) {
     if (!el) return;
     el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
+    if (fireChange) {
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
   }
 
   function enhanceDateInput(inputEl) {
     if (!inputEl || inputEl.dataset.tglEnhanced === "1") return;
     inputEl.dataset.tglEnhanced = "1";
 
+    const readOnly = typeof canEditUnit === "function" && !canEditUnit(unit);
     const initial = splitIsoDate(inputEl.value);
     const wrapper = document.createElement("div");
     wrapper.className = "tgl-combo-group";
@@ -2174,11 +2184,15 @@ document.addEventListener("submit", async e => {
     dayInput.inputMode = "numeric";
     dayInput.maxLength = 2;
     dayInput.placeholder = "Tgl";
+    dayInput.title = "Ketik tanggal (01-31) atau pilih dropdown";
     dayInput.className = "tgl-manual-input";
     dayInput.value = initial.day;
+    dayInput.disabled = readOnly;
 
     const daySelect = document.createElement("select");
     daySelect.className = "tgl-quick-select";
+    daySelect.title = "Pilih tanggal";
+    daySelect.disabled = readOnly;
     daySelect.innerHTML = `<option value="">DD</option>` + Array.from({ length: 31 }, (_, i) => {
       const v = String(i + 1).padStart(2, "0");
       return `<option value="${v}">${v}</option>`;
@@ -2195,14 +2209,18 @@ document.addEventListener("submit", async e => {
     monthInput.inputMode = "numeric";
     monthInput.maxLength = 12;
     monthInput.placeholder = "Bln";
+    monthInput.title = "Ketik bulan (01-12 atau nama bulan) atau pilih dropdown";
     monthInput.className = "tgl-manual-input";
     monthInput.value = initial.month;
+    monthInput.disabled = readOnly;
 
     const monthSelect = document.createElement("select");
     monthSelect.className = "tgl-quick-select";
+    monthSelect.title = "Pilih bulan";
+    monthSelect.disabled = readOnly;
     monthSelect.innerHTML = `<option value="">MM</option>` + MONTH_NAMES.map((name, idx) => {
       const v = String(idx + 1).padStart(2, "0");
-      return `<option value="${v}">${v} - ${name.slice(0, 3)}</option>`;
+      return `<option value="${v}">${v} - ${name}</option>`;
     }).join("");
     monthSelect.value = initial.month;
     monthBox.appendChild(monthInput);
@@ -2216,56 +2234,66 @@ document.addEventListener("submit", async e => {
     yearInput.inputMode = "numeric";
     yearInput.maxLength = 4;
     yearInput.placeholder = "Tahun";
+    yearInput.title = "Ketik tahun 4 digit (mis. 2026) atau pilih dropdown";
     yearInput.className = "tgl-manual-input tgl-year-input";
     yearInput.value = initial.year;
+    yearInput.disabled = readOnly;
 
     const yearSelect = document.createElement("select");
     yearSelect.className = "tgl-quick-select";
+    yearSelect.title = "Pilih tahun";
+    yearSelect.disabled = readOnly;
     const years = [];
-    for (let y = 2032; y >= 2020; y--) years.push(String(y));
+    for (let y = 2035; y >= 2018; y--) years.push(String(y));
     yearSelect.innerHTML = `<option value="">YYYY</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
     yearSelect.value = years.includes(initial.year) ? initial.year : "";
     yearBox.appendChild(yearInput);
     yearBox.appendChild(yearSelect);
 
-    function syncFromControls(commitToHidden) {
+    function commitDate(triggerFullRender) {
       const norm = normalizeDateParts(dayInput.value, monthInput.value, yearInput.value);
-      if (commitToHidden) {
-        if (norm.day) {
-          dayInput.value = norm.day;
-          daySelect.value = norm.day;
-        }
-        if (norm.month) {
-          monthInput.value = norm.month;
-          monthSelect.value = norm.month;
-        }
-        if (norm.year) {
-          yearInput.value = norm.year;
-          yearSelect.value = years.includes(norm.year) ? norm.year : "";
-        }
-        const nextIso = norm.iso || "";
-        if (inputEl.value !== nextIso) {
-          inputEl.value = nextIso;
-          dispatchNativeChange(inputEl);
-        }
+      if (norm.day) {
+        dayInput.value = norm.day;
+        daySelect.value = norm.day;
+      }
+      if (norm.month) {
+        monthInput.value = norm.month;
+        monthSelect.value = norm.month;
+      }
+      if (norm.year) {
+        yearInput.value = norm.year;
+        yearSelect.value = years.includes(norm.year) ? norm.year : "";
+      }
+      const nextIso = norm.iso || "";
+      if (inputEl.value !== nextIso) {
+        inputEl.value = nextIso;
+        dispatchNativeEvents(inputEl, triggerFullRender);
+      } else if (triggerFullRender) {
+        dispatchNativeEvents(inputEl, true);
       }
     }
 
-    daySelect.addEventListener("change", function () {
+    // Dropdown langsung mengubah nilai & merender ulang kolom "Berlaku Sampai" / "Status"
+    daySelect.addEventListener("change", function (ev) {
+      ev.stopPropagation();
       dayInput.value = daySelect.value;
-      syncFromControls(true);
+      commitDate(true);
     });
-    monthSelect.addEventListener("change", function () {
+    monthSelect.addEventListener("change", function (ev) {
+      ev.stopPropagation();
       monthInput.value = monthSelect.value;
-      syncFromControls(true);
+      commitDate(true);
     });
-    yearSelect.addEventListener("change", function () {
+    yearSelect.addEventListener("change", function (ev) {
+      ev.stopPropagation();
       yearInput.value = yearSelect.value;
-      syncFromControls(true);
+      commitDate(true);
     });
 
+    // Ketik manual: simpan state ringan saat mengetik, render ulang status & masa berlaku saat selesai (blur/Enter)
     [dayInput, monthInput, yearInput].forEach(function (inp) {
-      inp.addEventListener("input", function () {
+      inp.addEventListener("input", function (ev) {
+        ev.stopPropagation();
         if (inp === dayInput) daySelect.value = pad2(inp.value);
         if (inp === monthInput) {
           const mNorm = normalizeDateParts("", inp.value, yearInput.value);
@@ -2277,19 +2305,20 @@ document.addEventListener("submit", async e => {
         const maybeNorm = normalizeDateParts(dayInput.value, monthInput.value, yearInput.value);
         if (maybeNorm.iso && inputEl.value !== maybeNorm.iso) {
           inputEl.value = maybeNorm.iso;
-          dispatchNativeChange(inputEl);
+          dispatchNativeEvents(inputEl, false);
         }
       });
 
-      inp.addEventListener("blur", function () {
-        syncFromControls(true);
+      inp.addEventListener("blur", function (ev) {
+        const nextFocus = ev.relatedTarget;
+        const stillInsideSameDate = nextFocus && wrapper.contains(nextFocus);
+        commitDate(!stillInsideSameDate);
       });
 
       inp.addEventListener("keydown", function (ev) {
         if (ev.key === "Enter") {
           ev.preventDefault();
-          syncFromControls(true);
-          inp.blur();
+          commitDate(true);
         }
       });
     });
@@ -2300,50 +2329,18 @@ document.addEventListener("submit", async e => {
     inputEl.parentNode.insertBefore(wrapper, inputEl.nextSibling);
   }
 
-  function isInsideTargetPoint(el) {
-    const host = el.closest("[data-poin], [data-point], [id*='poin'], [id*='point'], .poin-panel, .point-section");
-    if (!host) return false;
-    const text = (host.getAttribute("data-poin") || host.getAttribute("data-point") || host.id || "").toLowerCase();
-    for (const p of TARGET_POINTS) {
-      if (
-        text === String(p) ||
-        text.includes("poin-" + p) ||
-        text.includes("poin_" + p) ||
-        text.includes("poin" + p) ||
-        text.includes("point-" + p) ||
-        text.includes("point_" + p) ||
-        text.includes("point" + p)
-      ) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   function scanAndEnhanceDates() {
-    document.querySelectorAll("input[type='date']").forEach(function (el) {
-      if (isInsideTargetPoint(el)) {
-        enhanceDateInput(el);
-      }
-    });
+    if (typeof tab === "undefined" || tab !== "form" || !TARGET_POINTS.has(Number(pt))) return;
+    const appRoot = document.getElementById("app");
+    if (!appRoot) return;
+    appRoot.querySelectorAll("input[type='date']").forEach(enhanceDateInput);
   }
 
-  const observer = new MutationObserver(function () {
-    scanAndEnhanceDates();
-  });
-
-  function initFlexibleDateControls() {
-    scanAndEnhanceDates();
-    if (document.body) {
-      observer.observe(document.body, { childList: true, subtree: true });
-    }
+  const appEl = document.getElementById("app");
+  if (appEl) {
+    new MutationObserver(scanAndEnhanceDates).observe(appEl, { childList: true, subtree: true });
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initFlexibleDateControls);
-  } else {
-    initFlexibleDateControls();
-  }
+  scanAndEnhanceDates();
 })();
 </script>
 </body>
