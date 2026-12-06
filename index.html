@@ -170,18 +170,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
       <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">
     </label>
 
-    <details style="font-size:12px;color:var(--mu);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px">
-      <summary style="cursor:pointer;font-weight:600">Pengaturan Endpoint GAS (Opsional sebelum login)</summary>
-      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-        <label style="display:flex;flex-direction:column;gap:3px">URL Web App GAS (<code>/exec</code>)
-          <input id="login-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-        </label>
-        <label style="display:flex;flex-direction:column;gap:3px">Nama Folder Induk Drive
-          <input id="login-root-folder" type="text" value="HSE_Plan_Unit_DB_2">
-        </label>
-      </div>
-    </details>
-
     <button type="submit" id="btn-login-submit" class="p" style="min-height:42px;margin-top:2px">Masuk ke Aplikasi</button>
   </form>
 </div>
@@ -203,7 +191,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
     <button id="t2">Monitoring</button>
     <span id="session-user-badge" class="user-pill"></span>
     <button id="btn-sync-now" title="Muat ulang data dari Google Drive">Muat Ulang DB</button>
-    <button id="btn-cfg" title="Atur URL Web App GAS & Logo Kop Surat">Koneksi &amp; Logo</button>
+    <button id="btn-cfg" title="Atur Logo Kop Surat & K3">Logo Kop Surat</button>
     <button id="btn-theme" title="Ganti mode tampilan Terang / Gelap">Tema</button>
     <button id="btn-logout" title="Akhiri sesi dan keluar">Keluar</button>
     <div class="k3-badge" id="top-k3-wrap" title="Logo K3"></div>
@@ -227,7 +215,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
 
 <div id="cfg-modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
   <div class="modal">
-    <div class="row sb"><h2 id="cfg-title" style="margin:0">Pengaturan Koneksi Drive &amp; Logo Kop Surat</h2><button id="cfg-close" style="min-height:32px;padding:4px 10px">Tutup</button></div>
+    <div class="row sb"><h2 id="cfg-title" style="margin:0">Pengaturan Logo Kop Surat &amp; Info Database</h2><button id="cfg-close" style="min-height:32px;padding:4px 10px">Tutup</button></div>
 
     <div class="logo-box">
       <div class="logo-prev" id="cfg-logo-prev"></div>
@@ -253,19 +241,12 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
       </div>
     </div>
 
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">URL Web App Google Apps Script (<code>/exec</code>)
-      <input id="gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-    </label>
-    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px">Nama Folder Induk Google Drive
-      <input id="db-root-name" type="text" value="HSE_Plan_Unit_DB_2">
-    </label>
     <div class="alert-warn">
       <b>Aturan Penyimpanan Folder Unit, Bulan &amp; Poin:</b><br>
-      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, PDF Struktur Tanggap Darurat Poin 7B, PDF/Foto Surat Sehat Poin 12, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
+      Koneksi server Google Drive sudah terkonfigurasi otomatis. File laporan PDF maupun lampiran asli poin hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
     </div>
-    <div class="row sb">
-      <button id="cfg-test" class="sec">Uji Koneksi</button>
-      <button id="cfg-save" class="p">Simpan Pengaturan</button>
+    <div class="row" style="justify-content:flex-end">
+      <button id="cfg-save" class="p">Selesai</button>
     </div>
   </div>
 </div>
@@ -516,10 +497,14 @@ async function getK3LogoForPdf(){
 }
 
 /* ================= GOOGLE DRIVE & INDEXEDDB STORAGE LAYER ================= */
-const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbziruqAAxyh6O0oAwy7YZm6yGvJqm-Kp3veS3lIJzaIHE1_N7Tuf5xT4zyQ_vLdhKuTAQ/exec";  
-const CFG_KEY="hse_plan_gas_cfg_v2";
+// Ganti nilai DEFAULT_GAS_URL di bawah ini dengan URL Web App Google Apps Script (/exec) Anda yang sudah di-deploy
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_GAS_ANDA/exec";
+const DEFAULT_ROOT_FOLDER = "HSE_Plan_Unit_DB_2";
 const STATE_CACHE_KEY="hse_plan_state_cache_v2";
-let GAS_CFG=Object.assign({url:"",rootFolder:"HSE_Plan_Unit_DB_2"},JSON.parse(localStorage.getItem(CFG_KEY)||"{}"));
+const GAS_CFG={
+  url:DEFAULT_GAS_URL,
+  rootFolder:DEFAULT_ROOT_FOLDER
+};
 let idb=null;
 
 function openIDB(){
@@ -1806,27 +1791,14 @@ if($("#btn-theme")){
   };
 }
 
-/* Modal Konfigurasi Google Drive & Logo */
-$("#btn-cfg").onclick=()=>{$("#gas-url").value=GAS_CFG.url||"";$("#db-root-name").value=GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2";refreshLogoUI();$("#cfg-modal").classList.add("open")};
+/* Modal Konfigurasi Logo & Info Database */
+$("#btn-cfg").onclick=()=>{refreshLogoUI();$("#cfg-modal").classList.add("open")};
 $("#cfg-close").onclick=()=>$("#cfg-modal").classList.remove("open");
 $("#logo-reset").onclick=()=>{localStorage.removeItem(LOGO_KEY);refreshLogoUI();msg("Logo dikembalikan ke logo bawaan PT. PLN Services.")};
 $("#k3-logo-reset").onclick=()=>{localStorage.removeItem(K3_LOGO_KEY);refreshLogoUI();msg("Logo K3 dikembalikan ke logo bawaan.")};
 $("#cfg-save").onclick=()=>{
-  GAS_CFG.url=$("#gas-url").value.trim();
-  GAS_CFG.rootFolder=$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB_2";
-  localStorage.setItem(CFG_KEY,JSON.stringify(GAS_CFG));
   $("#cfg-modal").classList.remove("open");
-  msg(GAS_CFG.url?"Pengaturan koneksi Google Drive & Logo disimpan.":"Pengaturan disimpan (URL GAS kosong, mode cache lokal).");
-  if(GAS_CFG.url)loadFromDrive();
-};
-$("#cfg-test").onclick=async()=>{
-  const u=$("#gas-url").value.trim();
-  if(!u){msg("Masukkan URL Web App GAS terlebih dahulu.");return}
-  try{
-    const r=await fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"ping",rootFolder:$("#db-root-name").value.trim()||"HSE_Plan_Unit_DB_2"})});
-    const j=await r.json();
-    alert(j&&j.ok?"Koneksi ke Google Drive berhasil! Folder induk siap digunakan.":"Respons GAS: "+JSON.stringify(j));
-  }catch(e){alert("Gagal terhubung ke GAS: "+(e.message||e))}
+  msg("Pengaturan logo disimpan.");
 };
 $("#btn-sync-now").onclick=()=>loadFromDrive();
 if($("#btn-logout"))$("#btn-logout").onclick=()=>performLogout("Anda telah keluar dari sesi aplikasi.");
@@ -2102,8 +2074,6 @@ function enforceUnitSelectionAccess(requestedIdx){
 function showLoginGate(errText = ""){
   $("#login-gate").style.display = "flex";
   $("#app-shell").style.display = "none";
-  $("#login-gas-url").value = GAS_CFG.url || "";
-  $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2";
   const errEl = $("#login-err");
   if(errText){
     errEl.textContent = errText;
@@ -2145,17 +2115,9 @@ $("#login-form").addEventListener("submit", async e => {
   e.preventDefault();
   const uVal = $("#login-user").value.trim();
   const pVal = $("#login-pass").value;
-  const gUrl = $("#login-gas-url").value.trim();
-  const rFld = $("#login-root-folder").value.trim() || "HSE_Plan_Unit_DB_2";
 
-  if(gUrl !== (GAS_CFG.url || "") || rFld !== (GAS_CFG.rootFolder || "")){
-    GAS_CFG.url = gUrl;
-    GAS_CFG.rootFolder = rFld;
-    localStorage.setItem(CFG_KEY, JSON.stringify(GAS_CFG));
-  }
-
-  if(!GAS_CFG.url){
-    showLoginGate("URL Web App GAS belum diisi. Buka 'Pengaturan Endpoint GAS' di bawah form login dan isi URL /exec terlebih dahulu.");
+  if(!GAS_CFG.url || GAS_CFG.url.includes("GANTI_DENGAN_ID_DEPLOYMENT_GAS_ANDA")){
+    showLoginGate("Endpoint server GAS belum dikonfigurasi oleh administrator sistem pada kode aplikasi.");
     return;
   }
 
