@@ -516,6 +516,7 @@ async function getK3LogoForPdf(){
 }
 
 /* ================= GOOGLE DRIVE & INDEXEDDB STORAGE LAYER ================= */
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbziruqAAxyh6O0oAwy7YZm6yGvJqm-Kp3veS3lIJzaIHE1_N7Tuf5xT4zyQ_vLdhKuTAQ/exec";  
 const CFG_KEY="hse_plan_gas_cfg_v2";
 const STATE_CACHE_KEY="hse_plan_state_cache_v2";
 let GAS_CFG=Object.assign({url:"",rootFolder:"HSE_Plan_Unit_DB_2"},JSON.parse(localStorage.getItem(CFG_KEY)||"{}"));
