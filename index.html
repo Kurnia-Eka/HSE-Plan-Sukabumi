@@ -2424,5 +2424,279 @@ document.addEventListener("submit", async e => {
   scanAndEnhanceDates();
 })();
 </script>
+  <!-- ================= PROGRESS BAR PROSES (MERAYAP HALUS) & KELENGKAPAN POIN ================= -->
+<style>
+  #hse-progress-box {
+    display: none;
+    max-width: 1160px;
+    margin: 6px auto 0;
+    padding: 0 20px;
+  }
+  #hse-progress-box.active {
+    display: block;
+  }
+  .hse-progress-card {
+    background: var(--cd);
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hse-progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--tx);
+    gap: 8px;
+  }
+  .hse-progress-pct {
+    color: var(--ac);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .hse-progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--hd);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--bd);
+  }
+  .hse-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ac);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .unit-comp-wrap {
+    margin-top: 8px;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .unit-comp-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tx);
+  }
+  .unit-comp-track {
+    width: 100%;
+    height: 8px;
+    background: var(--hd);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--bd);
+  }
+  .unit-comp-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .mon-comp-cell {
+    min-width: 132px;
+  }
+  .mon-comp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 4px;
+    gap: 6px;
+  }
+  .mon-comp-track {
+    width: 100%;
+    height: 7px;
+    background: var(--hd);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--bd);
+  }
+</style>
+
+<script>
+(function () {
+  const msgEl = document.getElementById("msg");
+  if (!msgEl) return;
+
+  const box = document.createElement("div");
+  box.id = "hse-progress-box";
+  box.innerHTML = `
+    <div class="hse-progress-card">
+      <div class="hse-progress-top">
+        <span id="hse-progress-label">Memproses...</span>
+        <span id="hse-progress-pct" class="hse-progress-pct">0%</span>
+      </div>
+      <div class="hse-progress-track">
+        <div id="hse-progress-fill" class="hse-progress-fill"></div>
+      </div>
+    </div>
+  `;
+  msgEl.parentNode.insertBefore(box, msgEl.nextSibling);
+
+  const labelEl = document.getElementById("hse-progress-label");
+  const pctEl = document.getElementById("hse-progress-pct");
+  const fillEl = document.getElementById("hse-progress-fill");
+  let hideTimer = null;
+  let crawlTimer = null;
+  let currentPct = 0;
+
+  function stopCrawl() {
+    if (crawlTimer) {
+      clearInterval(crawlTimer);
+      crawlTimer = null;
+    }
+  }
+
+  window.setHseProgress = function (pct, label, autoHideMs) {
+    clearTimeout(hideTimer);
+    const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    currentPct = clamped;
+    if (label) labelEl.textContent = label;
+    pctEl.textContent = clamped + "%";
+    fillEl.style.width = clamped + "%";
+    box.classList.add("active");
+
+    if (autoHideMs && autoHideMs > 0) {
+      hideTimer = setTimeout(function () {
+        box.classList.remove("active");
+      }, autoHideMs);
+    }
+  };
+
+  window.startSmoothCrawl = function (label, capPct) {
+    stopCrawl();
+    const maxCap = Math.min(90, Math.max(25, Number(capPct) || 85));
+    let p = currentPct > 0 && currentPct < maxCap ? currentPct : 8;
+    window.setHseProgress(p, label, 0);
+    crawlTimer = setInterval(function () {
+      if (p < maxCap) {
+        p += p < 50 ? 4 : 2;
+        if (p > maxCap) p = maxCap;
+        window.setHseProgress(p, label, 0);
+      } else {
+        stopCrawl();
+      }
+    }, 140);
+  };
+
+  window.hideHseProgress = function () {
+    stopCrawl();
+    clearTimeout(hideTimer);
+    box.classList.remove("active");
+    fillEl.style.width = "0%";
+    pctEl.textContent = "0%";
+    currentPct = 0;
+  };
+
+  if (typeof window.msg === "function") {
+    const origMsg = window.msg;
+    window.msg = function (t) {
+      origMsg(t);
+      const s = String(t || "");
+      if (/^menyiapkan|^menyusun|^mengunggah|^mengompres|^menyimpan|^memuat/i.test(s)) {
+        window.startSmoothCrawl(s, 88);
+      } else if (/berhasil|tersimpan|siap\b|terunggah|diunduh|selesai/i.test(s)) {
+        stopCrawl();
+        window.setHseProgress(100, s, 2200);
+      } else if (/gagal|ditolak|peringatan|kesalahan/i.test(s)) {
+        stopCrawl();
+        window.setHseProgress(100, s, 3500);
+      }
+    };
+  }
+
+  if (typeof window.saveCompletedPointToDrive === "function") {
+    const origSavePoint = window.saveCompletedPointToDrive;
+    window.saveCompletedPointToDrive = async function (p, u) {
+      window.startSmoothCrawl(`Menyusun & menyimpan Poin ${p} ke folder Google Drive...`, 90);
+      try {
+        const ok = await origSavePoint(p, u);
+        stopCrawl();
+        if (ok) {
+          window.setHseProgress(100, `Poin ${p} berhasil disimpan ke folder Google Drive.`, 2500);
+        } else {
+          window.hideHseProgress();
+        }
+        return ok;
+      } catch (err) {
+        stopCrawl();
+        window.hideHseProgress();
+        throw err;
+      }
+    };
+  }
+
+  function barColor(pct) {
+    if (pct >= 100) return "var(--ac)";
+    if (pct >= 50) return "#D97706";
+    return "#DC2626";
+  }
+
+  function injectCompletionBars() {
+    const appEl = document.getElementById("app");
+    if (!appEl || typeof tab === "undefined") return;
+
+    if (tab === "home") {
+      const firstCard = appEl.querySelector("section.card.row.sb");
+      if (!firstCard || firstCard.querySelector(".unit-comp-wrap")) return;
+      const d = doc(unit);
+      const done = PL.filter(p => st(d, p) == 2).length;
+      const pct = Math.round((done / 16) * 100);
+      const leftDiv = firstCard.querySelector("div");
+      if (leftDiv) {
+        const wrap = document.createElement("div");
+        wrap.className = "unit-comp-wrap";
+        wrap.innerHTML = `
+          <div class="unit-comp-meta">
+            <span>Kelengkapan Poin: ${done}/16 poin</span>
+            <span style="color:${barColor(pct)}">${pct}%</span>
+          </div>
+          <div class="unit-comp-track">
+            <div class="unit-comp-fill" style="width:${pct}%;background:${barColor(pct)}"></div>
+          </div>
+        `;
+        leftDiv.appendChild(wrap);
+      }
+    } else if (tab === "mon") {
+      const rows = appEl.querySelectorAll("table tr");
+      rows.forEach(function (tr, idx) {
+        if (idx === 0) return;
+        const uIdx = idx - 1;
+        if (uIdx >= UN.length) return;
+        const tdLengkap = tr.children[2];
+        if (!tdLengkap || tdLengkap.classList.contains("mon-comp-cell")) return;
+        const du = doc(uIdx);
+        const done = PL.filter(p => st(du, p) == 2).length;
+        const pct = Math.round((done / 16) * 100);
+        tdLengkap.className = "mon-comp-cell";
+        tdLengkap.innerHTML = `
+          <div class="mon-comp-top">
+            <b>${done}/16</b>
+            <span style="font-weight:700;color:${barColor(pct)}">${pct}%</span>
+          </div>
+          <div class="mon-comp-track">
+            <div class="unit-comp-fill" style="width:${pct}%;background:${barColor(pct)}"></div>
+          </div>
+        `;
+      });
+    }
+  }
+
+  const appRoot = document.getElementById("app");
+  if (appRoot) {
+    new MutationObserver(injectCompletionBars).observe(appRoot, { childList: true });
+  }
+  injectCompletionBars();
+})();
+</script>
 </body>
 </html>
