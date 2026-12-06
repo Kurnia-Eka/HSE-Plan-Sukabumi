@@ -6,11 +6,11 @@
 <title>HSE Plan Unit - Unit Layanan Sukabumi | PT. PLN Services</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F4F7F5;--cd:#FFFFFF;--tx:#0F172A;--mu:#475569;--bd:#DCE4DF;--bd2:#94A3B8;
-  --ac:#059669;--ac-dark:#064E3B;--hd:#E8F5EF;
+  --ac:#059669;--ac-hover:#047857;--ac-dark:#064E3B;--hd:#E8F5EF;
   --ok:#DCFCE7;--okt:#166534;--md:#FEF3C7;--mdt:#92400E;--no:#FEE2E2;--nt:#991B1B;
   color-scheme:light;box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
@@ -18,51 +18,108 @@
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0B1210;--cd:#131E1A;--tx:#F1F5F9;--mu:#94A3B8;--bd:#24352E;--bd2:#475569;
-    --ac:#10B981;--ac-dark:#064E3B;--hd:#192B24;
+    --ac:#10B981;--ac-hover:#059669;--ac-dark:#064E3B;--hd:#192B24;
     --ok:#143824;--okt:#6EE7B7;--md:#3B2A10;--mdt:#FCD34D;--no:#3B1618;--nt:#FCA5A5;
     color-scheme:dark
   }
 }
 :root[data-theme="dark"]{
   --bg:#0B1210;--cd:#131E1A;--tx:#F1F5F9;--mu:#94A3B8;--bd:#24352E;--bd2:#475569;
-  --ac:#10B981;--ac-dark:#064E3B;--hd:#192B24;
+  --ac:#10B981;--ac-hover:#059669;--ac-dark:#064E3B;--hd:#192B24;
   --ok:#143824;--okt:#6EE7B7;--md:#3B2A10;--mdt:#FCD34D;--no:#3B1618;--nt:#FCA5A5;
   color-scheme:dark
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:var(--ac-dark);color:#fff;border-bottom:1px solid rgba(255,255,255,.12);position:sticky;top:0;z-index:30}
-.top b{font-size:17px;letter-spacing:-.01em}.top .sp{flex:1}
-.top label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#D1FAE5}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.tabular-num{font-variant-numeric:tabular-nums}
+
+/* Top Bar */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:var(--ac-dark);color:#fff;border-bottom:1px solid rgba(255,255,255,.14);position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(6,78,59,.18)}
+.top b{font-size:17px;letter-spacing:-.01em;font-weight:800}.top .sp{flex:1}
+.top label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#D1FAE5;font-weight:500}
 .top select,.top input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;min-height:38px;padding:6px 10px}
 .top select option{background:#0F172A;color:#fff}
 .top button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;min-height:38px;padding:6px 12px}
-.top button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-main{max-width:1160px;margin:0 auto;padding:18px 20px 36px;display:flex;flex-direction:column;gap:16px}
-button,select,input{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd2);border-radius:8px;padding:8px 12px;min-height:40px}
-button{cursor:pointer;font-weight:500;transition:opacity .15s,background .15s}
-button:hover:not(:disabled){opacity:.92}
-button:disabled{opacity:.55;cursor:not-allowed}
-.p,.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-.sec{background:var(--hd);border-color:var(--ac);color:var(--ac-dark);font-weight:600}
+.top button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+
+main{max-width:1180px;margin:0 auto;padding:18px 20px 44px;display:flex;flex-direction:column;gap:16px}
+button,select,input{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd2);border-radius:9px;padding:8px 12px;min-height:40px}
+button{cursor:pointer;font-weight:600;transition:transform .08s ease,opacity .15s,background .15s}
+button:hover:not(:disabled){opacity:.94}
+button:active:not(:disabled){transform:scale(.99)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.p,.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.p:hover:not(:disabled){background:var(--ac-hover)}
+.sec{background:var(--hd);border-color:var(--ac);color:var(--ac-dark);font-weight:700}
 :root[data-theme="dark"] .sec{color:#6EE7B7}
-.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
-.grid{display:flex;flex-wrap:wrap;gap:14px}.grid .card{flex:1 1 320px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+
+/* Cards & Grid */
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:18px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.hero-modern{border-radius:16px;padding:20px;box-shadow:0 8px 24px -8px rgba(6,78,59,.08),0 2px 6px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:16px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.stat-tile{background:var(--hd);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat-tile .st-lbl{font-size:12px;font-weight:600;color:var(--mu)}
+.stat-tile .st-val{font-size:20px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat-tile .st-sub{font-size:11.5px;color:var(--mu)}
+
+.comp-box{background:var(--hd);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.comp-track{width:100%;height:9px;background:var(--cd);border:1px solid var(--bd);border-radius:999px;overflow:hidden}
+.comp-fill{height:100%;border-radius:999px;transition:width .28s cubic-bezier(.22,1,.36,1),background-color .25s ease}
+
+.filter-bar{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.filter-pill{min-height:34px;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--bd2);background:var(--cd);color:var(--mu);cursor:pointer;transition:all .15s ease}
+.filter-pill:hover{background:var(--hd);color:var(--tx)}
+.filter-pill.active{background:var(--ac);border-color:var(--ac);color:#fff}
+
+.grid{display:flex;flex-wrap:wrap;gap:14px}
+.grid .card{flex:1 1 320px;display:flex;flex-direction:column;gap:10px;justify-content:space-between}
+.pt-card{border-radius:14px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.pt-card:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px rgba(15,23,42,.14)}
+.pt-card.st-0{border-top:3px solid #DC2626;border-left:4px solid #DC2626;background:linear-gradient(180deg,rgba(220,38,38,.03) 0%,var(--cd) 42%)}
+.pt-card.st-1{border-top:3px solid #D97706}
+.pt-card.st-2{border-top:3px solid var(--ac)}
+.pt-num{width:28px;height:28px;border-radius:8px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-variant-numeric:tabular-nums}
+.pt-num.st-0{background:var(--no);color:var(--nt)}
+.pt-num.st-1{background:var(--md);color:var(--mdt)}
+.pt-num.st-2{background:var(--ok);color:var(--okt)}
+
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sb{justify-content:space-between}
-.mu{color:var(--mu);font-size:13px}h1{margin:0;font-size:21px;font-weight:700}h2{margin:0 0 8px;font-size:16px;font-weight:700}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.mu{color:var(--mu);font-size:13px}h1{margin:0;font-size:21px;font-weight:800;letter-spacing:-.015em}h2{margin:0 0 8px;font-size:16px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
 .c0{background:var(--no);color:var(--nt)}.c1{background:var(--md);color:var(--mdt)}.c2{background:var(--ok);color:var(--okt)}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
-th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;font-size:13px;vertical-align:middle}
-th{background:var(--hd);font-weight:600}th.g{text-align:left}
+
+/* Tables & Form Controls */
+.tw{overflow-x:auto;border-radius:10px;border:1px solid var(--bd)}
+table{border-collapse:collapse;width:100%;min-width:760px;background:var(--cd)}
+th,td{border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);padding:7px 9px;text-align:left;font-size:13px;vertical-align:middle}
+th:last-child,td:last-child{border-right:none}
+tr:last-child td{border-bottom:none}
+th{background:var(--hd);font-weight:700;color:var(--ac-dark)}
+:root[data-theme="dark"] th{color:#A7F3D0}
+th.g{text-align:left}
 .in{width:100%;min-width:70px;padding:6px 8px;min-height:36px}.nm{min-width:60px;width:76px}
 .ph{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)}
 .fs{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.fr{width:150px;border:2px solid var(--ac);border-radius:8px;overflow:hidden;background:var(--cd)}.fr img{display:block;width:100%;height:105px;object-fit:cover}.fr span{display:flex;justify-content:space-between;align-items:center;background:var(--ac);color:#fff;font-size:12px;padding:2px 8px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:0 10px;min-height:36px;font-size:13px;background:var(--cd)}
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.fg label{font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
-#msg{padding:8px 20px 0;font-size:13px;color:var(--mu);max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.badge-sync{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--hd);color:var(--ac-dark);font-weight:600}
+
+/* Status Bar & Smooth Progress Bar */
+#msg{padding:10px 20px 0;font-size:13px;color:var(--mu);max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge-sync{font-size:12px;padding:4px 11px;border-radius:99px;background:var(--hd);color:var(--ac-dark);font-weight:700}
+:root[data-theme="dark"] .badge-sync{color:#6EE7B7}
+#hse-progress-box{display:none;max-width:1180px;margin:8px auto 0;padding:0 20px}
+#hse-progress-box.active{display:block}
+.hse-progress-card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+.hse-progress-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--tx);gap:8px}
+.hse-progress-pct{color:var(--ac);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hse-progress-track{width:100%;height:8px;background:var(--hd);border-radius:999px;overflow:hidden;border:1px solid var(--bd)}
+.hse-progress-fill{height:100%;width:0%;background:var(--ac);border-radius:999px;transition:width .2s ease}
+.mon-comp-cell{min-width:140px}
+.mon-comp-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;gap:6px;font-variant-numeric:tabular-nums}
+.mon-comp-track{width:100%;height:7px;background:var(--hd);border-radius:999px;overflow:hidden;border:1px solid var(--bd)}
+
+/* Modals, Alerts & Login Gate */
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal-bg.open{display:flex}
 .modal{background:var(--cd);border:1px solid var(--bd);border-radius:14px;max-width:580px;width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 35px rgba(0,0,0,.25);max-height:92vh;overflow-y:auto}
@@ -73,18 +130,16 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
 .logo-prev{width:54px;height:54px;border-radius:8px;background:#fff;border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
 .logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
 .top-brand{display:flex;align-items:center;gap:10px}
-.top-logo{width:34px;height:34px;border-radius:7px;background:#fff;padding:2px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
-.top-logo img{max-width:100%;max-height:100%;object-fit:contain}
-.k3-badge{width:34px;height:34px;border-radius:7px;background:#fff;padding:2px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
-.k3-badge img{max-width:100%;max-height:100%;object-fit:contain}
+.top-logo,.k3-badge{width:34px;height:34px;border-radius:7px;background:#fff;padding:2px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.top-logo img,.k3-badge img{max-width:100%;max-height:100%;object-fit:contain}
 
 .login-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
-.login-card{max-width:430px;width:100%;background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:24px;box-shadow:0 12px 30px rgba(15,23,42,.08);display:flex;flex-direction:column;gap:14px}
+.login-card{max-width:440px;width:100%;background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:24px;box-shadow:0 12px 30px rgba(15,23,42,.08);display:flex;flex-direction:column;gap:14px}
 .login-brand{display:flex;align-items:center;gap:12px}
 .login-err{background:var(--no);color:var(--nt);border:1px solid var(--nt);border-radius:8px;padding:9px 12px;font-size:13px;display:none}
 .login-err.show{display:block}
 .ro-banner{background:var(--md);color:var(--mdt);border:1px solid var(--mdt);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.user-pill{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#ECFDF5;padding:5px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px}
+.user-pill{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#ECFDF5;padding:5px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
 </style>
 </head>
 <body>
@@ -93,7 +148,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
     <div class="login-brand">
       <div class="logo-prev" id="login-logo-prev"></div>
       <div style="flex:1">
-        <div style="font-size:17px;font-weight:700;line-height:1.2">Login HSE Plan Unit</div>
+        <div style="font-size:17px;font-weight:800;line-height:1.2">Login HSE Plan Unit</div>
         <div class="mu" style="font-size:12px">PT. PLN Services · Unit Layanan Sukabumi (v2)</div>
       </div>
       <div class="logo-prev" id="login-k3-prev" style="width:44px;height:44px"></div>
@@ -107,7 +162,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
 
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">
       Username
-      <input id="login-user" type="text" required autocomplete="username" placeholder="contoh: ulp.cicurug atau admin.layanan">
+      <input id="login-user" type="text" required autocomplete="username" placeholder="contoh: admin.cicurug atau admin.unitlayanan">
     </label>
 
     <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">
@@ -149,12 +204,24 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
     <span id="session-user-badge" class="user-pill"></span>
     <button id="btn-sync-now" title="Muat ulang data dari Google Drive">Muat Ulang DB</button>
     <button id="btn-cfg" title="Atur URL Web App GAS & Logo Kop Surat">Koneksi &amp; Logo</button>
+    <button id="btn-theme" title="Ganti mode tampilan Terang / Gelap">Tema</button>
     <button id="btn-logout" title="Akhiri sesi dan keluar">Keluar</button>
     <div class="k3-badge" id="top-k3-wrap" title="Logo K3"></div>
   </nav>
 </header>
 
 <div id="msg"><span id="msg-text">Menyiapkan aplikasi...</span><span id="sync-badge" class="badge-sync">Google Drive DB</span></div>
+<div id="hse-progress-box" aria-live="polite">
+  <div class="hse-progress-card">
+    <div class="hse-progress-top">
+      <span id="hse-progress-label">Memproses...</span>
+      <span id="hse-progress-pct" class="hse-progress-pct">0%</span>
+    </div>
+    <div class="hse-progress-track">
+      <div id="hse-progress-fill" class="hse-progress-fill"></div>
+    </div>
+  </div>
+</div>
 <main id="app"></main>
 </div>
 
@@ -194,7 +261,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
     </label>
     <div class="alert-warn">
       <b>Aturan Penyimpanan Folder Unit, Bulan &amp; Poin:</b><br>
-      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, PDF/Foto Surat Sehat Poin 12, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
+      File laporan PDF maupun lampiran asli poin (seperti PDF JSA, Prosedur Kerja, Sertifikat, PDF Struktur Tanggap Darurat Poin 7B, PDF/Foto Surat Sehat Poin 12, dan Excel Time Line) hanya akan disimpan ke folder <code>HSE_Plan_Unit_DB_2 / [Nama ULP] / [YYYY-MM] / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
     </div>
     <div class="row sb">
       <button id="cfg-test" class="sec">Uji Koneksi</button>
@@ -334,12 +401,16 @@ function refreshLogoUI(){
   if(topWrap)topWrap.innerHTML=`<img src="${src}" alt="Logo PT. PLN Services">`;
   const cfgPrev=$("#cfg-logo-prev");
   if(cfgPrev)cfgPrev.innerHTML=`<img src="${src}" alt="Preview Logo">`;
+  const loginPrev=$("#login-logo-prev");
+  if(loginPrev)loginPrev.innerHTML=`<img src="${src}" alt="Logo PT. PLN Services">`;
 
   const k3Src=getActiveK3LogoDataUrl();
   const topK3=$("#top-k3-wrap");
   if(topK3)topK3.innerHTML=`<img src="${k3Src}" alt="Logo K3">`;
   const cfgK3Prev=$("#cfg-k3-prev");
   if(cfgK3Prev)cfgK3Prev.innerHTML=`<img src="${k3Src}" alt="Preview Logo K3">`;
+  const loginK3=$("#login-k3-prev");
+  if(loginK3)loginK3.innerHTML=`<img src="${k3Src}" alt="Logo K3">`;
 }
 
 async function getLogoForPdf(){
@@ -520,18 +591,31 @@ async function resolveMediaUrl(id){
   return"";
 }
 
-async function callGAS(payload){
+async function callGAS(payload,includeToken=true){
   if(!GAS_CFG.url)return null;
+  const bodyObj=Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"},payload);
+  if(includeToken&&AUTH&&AUTH.token){
+    bodyObj.token=AUTH.token;
+  }
   const res=await fetch(GAS_CFG.url,{
     method:"POST",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"},payload))
+    body:JSON.stringify(bodyObj)
   });
   if(!res.ok)throw new Error("HTTP "+res.status);
-  return res.json();
+  const json=await res.json();
+  if(json&&json.ok===false&&json.code==="UNAUTHORIZED"&&includeToken){
+    await performLogout(json.error||"Sesi telah berakhir. Silakan login kembali.");
+    throw new Error("UNAUTHORIZED");
+  }
+  return json;
 }
 
 async function uploadAssetToDrive(fileOrBlob,filename,mimeType,meta={}){
+  const targetUnit=meta.unit!=null?meta.unit:unit;
+  if(!canEditUnit(targetUnit)){
+    throw new Error("Akses ditolak: Anda tidak berhak mengunggah berkas untuk ULP "+UN[targetUnit]+".");
+  }
   const b64str=await blobToB64(fileOrBlob);
   let assetId="loc_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
   await idbPut(assetId,fileOrBlob);
@@ -542,7 +626,7 @@ async function uploadAssetToDrive(fileOrBlob,filename,mimeType,meta={}){
       filename,
       mimeType,
       base64:b64str,
-      unitName:"ULP "+UN[meta.unit!=null?meta.unit:unit],
+      unitName:"ULP "+UN[targetUnit],
       bulan:meta.bulan||$("#bln").value,
       poin:meta.poin||pt,
       isComplete:Boolean(meta.isComplete)
@@ -563,7 +647,7 @@ async function uploadAssetToDrive(fileOrBlob,filename,mimeType,meta={}){
 }
 
 /* ================= STATE & DATE HELPERS ================= */
-let docs={},tab="home",pt=1,unit=2,timer=0,syncTimer=0;
+let docs={},tab="home",pt=1,unit=2,timer=0,syncTimer=0,homeFilter="all";
 const d0=new Date();$("#bln").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0");
 $("#unit").innerHTML=UN.map((u,i)=>`<option value="${i}"${i==unit?" selected":""}>ULP ${u}</option>`).join("");
 const key=(u=unit)=>$("#bln").value+"_"+u;
@@ -715,8 +799,62 @@ function st2(d,p){
   return q.k.length&&q.d.length&&q.k.every(x=>x.p&&x.b&&x.b>=TD)&&q.d.every(x=>x.p&&x.n&&x.f&&x.b&&x.b>=TD)&&q.s.every(x=>x.p&&x.d&&x.f.length)?2:1;
 }
 
+/* ================= SMOOTH PROGRESS BAR & STATUS MESSAGE ================= */
+let hseProgHideTimer=0,hseProgCrawlTimer=0,hseProgPct=0;
+function stopHseCrawl(){if(hseProgCrawlTimer){clearInterval(hseProgCrawlTimer);hseProgCrawlTimer=0}}
+function setHseProgress(pct,label,autoHideMs=0){
+  const box=$("#hse-progress-box"),lbl=$("#hse-progress-label"),pEl=$("#hse-progress-pct"),fEl=$("#hse-progress-fill");
+  if(!box||!lbl||!pEl||!fEl)return;
+  clearTimeout(hseProgHideTimer);
+  const clamped=Math.max(0,Math.min(100,Math.round(Number(pct)||0)));
+  hseProgPct=clamped;
+  if(label)lbl.textContent=label;
+  pEl.textContent=clamped+"%";
+  fEl.style.width=clamped+"%";
+  box.classList.add("active");
+  if(autoHideMs>0){
+    hseProgHideTimer=setTimeout(()=>box.classList.remove("active"),autoHideMs);
+  }
+}
+function startHseCrawl(label,capPct=88){
+  stopHseCrawl();
+  const maxCap=Math.min(90,Math.max(25,Number(capPct)||88));
+  let p=hseProgPct>0&&hseProgPct<maxCap?hseProgPct:8;
+  setHseProgress(p,label,0);
+  hseProgCrawlTimer=setInterval(()=>{
+    if(p<maxCap){
+      p+=p<50?4:2;
+      if(p>maxCap)p=maxCap;
+      setHseProgress(p,label,0);
+    }else{
+      stopHseCrawl();
+    }
+  },140);
+}
+function hideHseProgress(){
+  stopHseCrawl();
+  clearTimeout(hseProgHideTimer);
+  const box=$("#hse-progress-box"),fEl=$("#hse-progress-fill"),pEl=$("#hse-progress-pct");
+  if(box)box.classList.remove("active");
+  if(fEl)fEl.style.width="0%";
+  if(pEl)pEl.textContent="0%";
+  hseProgPct=0;
+}
+
 const chip=s=>`<span class="chip c${s}">${SL[s]}</span>`;
-const msg=t=>{const el=$("#msg-text");if(el)el.textContent=t};
+const msg=t=>{
+  const el=$("#msg-text");if(el)el.textContent=t;
+  const s=String(t||"");
+  if(/^menyiapkan|^menyusun|^mengunggah|^mengompres|^menyimpan|^memuat|^mengimpor/i.test(s)){
+    startHseCrawl(s,88);
+  }else if(/berhasil|tersimpan|tersinkronisasi|siap\b|terunggah|diunduh|selesai/i.test(s)){
+    stopHseCrawl();
+    setHseProgress(100,s,2200);
+  }else if(/gagal|ditolak|peringatan|kesalahan/i.test(s)){
+    stopHseCrawl();
+    setHseProgress(100,s,3500);
+  }
+};
 const ref=p=>{
   const a=p.split(".");let o=doc(),s=0;
   if(a[0]=="U"){o=PM(unit);s=1}
@@ -769,7 +907,7 @@ function grid(path,add){
     }
     if(t=="photos")return`<td>${fotos(p,x[c[1]])}</td>`;
     return`<td>${inp(p,x[c[1]],c[0],t=="t"?"text":t)}</td>`;
-  }).join("")+`<td><button data-del="${path}.${i}">Hapus</button>${path=="p13.k"?`<select class="in" data-mv="${i}" aria-label="Pindahkan ke unit lain" style="margin-top:6px"><option value="">Pindahkan ke...</option>${UN.map((u,j)=>j==unit?"":`<option value="${j}">ULP ${u}</option>`).join("")}</select>`:""}</td></tr>`).join("")+`</table></div><datalist id="dl-pol">${polOpts.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><div style="margin-top:10px"><button data-add="${path}">${add}</button></div>`;
+  }).join("")+`<td><button data-del="${path}.${i}">Hapus</button>${path=="p13.k"?`<select class="in" data-mv="${i}" aria-label="Pindahkan ke unit lain" style="margin-top:6px"><option value="">Pindahkan ke...</option>${UN.map((u,j)=>j==unit||!canEditUnit(j)?"":`<option value="${j}">ULP ${u}</option>`).join("")}</select>`:""}</td></tr>`).join("")+`</table></div><datalist id="dl-pol">${polOpts.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><div style="margin-top:10px"><button data-add="${path}">${add}</button></div>`;
 }
 
 const cd=(t,b)=>`<section class="card"><h2>${t}</h2>${b}</section>`;
@@ -781,7 +919,7 @@ const phf=(p,f)=>f?`<img class="ph" data-blob="${esc(f)}" alt="Foto"> <button da
 
 /* ================= FORM RENDERERS PER POIN ================= */
 function head(){
-  const d=doc(),s=st(d,pt);
+  const d=doc(),s=st(d,pt),writable=canEditUnit(unit);
   return`<div class="row sb">
     <div class="row">
       <button data-act="home">Kembali</button>
@@ -790,10 +928,10 @@ function head(){
     </div>
     <div class="row">
       ${[2,3,4,5,6].includes(pt)?`<button data-zip="${pt}">Unduh semua file (ZIP)</button>`:""}
-      <button class="sec" data-save-drive="${pt}" title="Simpan laporan PDF & lampiran asli ke folder Google Drive Unit/Bulan/Poin (hanya aktif jika status Lengkap)">Simpan ke Folder Drive</button>
+      ${writable?`<button class="sec" data-save-drive="${pt}" title="Simpan laporan PDF & lampiran asli ke folder Google Drive Unit/Bulan/Poin (hanya aktif jika status Lengkap)">Simpan ke Folder Drive</button>`:""}
       <button class="p" data-pdf="${pt}">Unduh PDF poin ${pt}</button>
     </div>
-  </div>`;
+  </div>`+(!writable?`<div class="ro-banner"><span><b>Mode Pantau (Baca Saja):</b> Akun Anda tidak memiliki hak administrator untuk mengubah atau mengunggah data ULP ${UN[unit]}.</span></div>`:"");
 }
 const add=(p,l)=>`<div style="margin-top:10px"><button data-add="${p}">${l}</button></div>`;
 
@@ -940,55 +1078,128 @@ function f16(){
 function home(){
   const d=doc();
   sync15(d,unit);sync16(d,unit);
-  const done=PL.filter(p=>st(d,p)==2).length;
-  return`<section class="card row sb">
-    <div>
-      <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Struktur Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")} / ULP ${UN[unit]} / ${$("#bln").value} / [No. Nama Poin]</code></div>
-      <h1>ULP ${UN[unit]} · ${$("#bln").value}</h1>
-      <div class="mu">${RG[unit]} regu · <b>${done} dari 16 poin</b> berstatus Lengkap</div>
+  const statuses=PL.map(p=>({p,st:st(d,p)}));
+  const done=statuses.filter(x=>x.st===2).length;
+  const partial=statuses.filter(x=>x.st===1).length;
+  const empty=statuses.filter(x=>x.st===0).length;
+  const pct=Math.round((done/16)*100);
+  const barCol=pct>=100?"var(--ac)":pct>=50?"#D97706":"#DC2626";
+  const writable=canEditUnit(unit);
+  const blnVal=$("#bln").value;
+
+  const descMap={
+    1:"Bagan struktur organisasi dengan foto, jabatan & nomor telepon. Otomatis terisi setiap bulan.",
+    2:"File JSA (PDF), minimal 2 file. Tersimpan permanen & masuk ke folder poin saat Lengkap.",
+    3:"SOP dan Instruksi Kerja (PDF). Semua berkas PDF ikut tersimpan ke folder poin saat Lengkap.",
+    4:"Sertifikat Pengawas K3 (PDF), otomatis terisi setiap bulan & masuk folder poin saat Lengkap.",
+    5:"Sertifikat Pengawas Teknik + tgl terbit (berlaku otomatis 3 tahun).",
+    6:"Sertifikat kompetensi pelaksana + tgl terbit (berlaku otomatis 3 tahun).",
+    7:"Prasarana darurat (foto wajib per baris) & dokumen PDF struktur tanggap darurat.",
+    8:"Alat ukur dan alat kerja beserta foto eviden.",
+    9:"Kondisi APD tiap karyawan beserta foto eviden.",
+    10:"Khusus unggah file Excel (.xlsx) Time Line sesuai template baku.",
+    11:"Pengelolaan limbah, alat, personil, monitoring & foto dokumentasi.",
+    12:"Surat keterangan sehat pegawai (foto atau PDF, otomatis terisi setiap bulan).",
+    13:"Daftar kendaraan, lisensi pengemudi, dan catatan service kendaraan.",
+    14:"Minimal 4 kegiatan safety per bulan dengan foto eviden.",
+    15:"Foto house keeping semua kendaraan, ruangan kerja, dan gudang.",
+    16:"Segitiga pengaman tiap mobil dan tambahan rambu lainnya dengan foto."
+  };
+
+  const filtered=statuses.filter(x=>{
+    if(homeFilter==="empty")return x.st===0;
+    if(homeFilter==="partial")return x.st===1;
+    if(homeFilter==="done")return x.st===2;
+    return true;
+  });
+  const emptyLabel=homeFilter==="empty"?"Belum diisi":homeFilter==="partial"?"Sebagian":"Lengkap";
+
+  return`<section class="card hero-modern">
+    <div class="row sb" style="align-items:flex-start">
+      <div>
+        <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Struktur Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")} / ULP ${UN[unit]} / ${blnVal} / [No. Nama Poin]</code></div>
+        <h1 class="tabular-num" style="margin-top:4px">ULP ${UN[unit]} · ${blnVal}</h1>
+        <div class="mu" style="margin-top:2px">${RG[unit]} regu · <b class="tabular-num">${done} dari 16 poin</b> berstatus Lengkap</div>
+      </div>
+      <div class="row">
+        ${writable?`<button class="p" data-save-all-complete="1">Simpan Semua Poin Lengkap ke Folder Drive</button>`:`<span class="chip c1">Akses Baca Saja</span>`}
+      </div>
     </div>
-    <div class="row">
-      <button class="sec" data-save-all-complete="1">Simpan Semua Poin Lengkap ke Folder Drive</button>
+
+    <div class="stat-grid">
+      <div class="stat-tile">
+        <span class="st-lbl">Lengkap</span>
+        <span class="st-val" style="color:var(--ac)">${done}/16</span>
+        <span class="st-sub">Siap arsip folder Drive</span>
+      </div>
+      <div class="stat-tile">
+        <span class="st-lbl">Sebagian</span>
+        <span class="st-val" style="color:#D97706">${partial}</span>
+        <span class="st-sub">Perlu dilengkapi</span>
+      </div>
+      <div class="stat-tile">
+        <span class="st-lbl">Belum Diisi</span>
+        <span class="st-val" style="color:#DC2626">${empty}</span>
+        <span class="st-sub">Menunggu pengisian form</span>
+      </div>
+      <div class="stat-tile">
+        <span class="st-lbl">Target Folder Drive</span>
+        <span class="st-val" style="font-size:15px">${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")}</span>
+        <span class="st-sub">ULP ${UN[unit]} · ${blnVal}</span>
+      </div>
+    </div>
+
+    <div class="comp-box">
+      <div class="row sb" style="font-size:13px;font-weight:700">
+        <span class="tabular-num">Kelengkapan Poin: ${done}/16 poin</span>
+        <span class="tabular-num" style="color:${barCol};font-size:14px">${pct}%</span>
+      </div>
+      <div class="comp-track">
+        <div class="comp-fill" style="width:${pct}%;background:${barCol}"></div>
+      </div>
+    </div>
+
+    <div class="row sb" style="border-top:1px solid var(--bd);padding-top:12px">
+      <div style="font-weight:700;font-size:14px">Daftar 16 Poin HSE Plan</div>
+      <div class="filter-bar" role="group" aria-label="Filter Status Poin HSE Plan">
+        <button type="button" class="filter-pill ${homeFilter==="all"?"active":""}" data-home-filter="all">Semua (16)</button>
+        <button type="button" class="filter-pill ${homeFilter==="empty"?"active":""}" data-home-filter="empty">Belum Diisi (${empty})</button>
+        <button type="button" class="filter-pill ${homeFilter==="partial"?"active":""}" data-home-filter="partial">Sebagian (${partial})</button>
+        <button type="button" class="filter-pill ${homeFilter==="done"?"active":""}" data-home-filter="done">Lengkap (${done})</button>
+      </div>
     </div>
   </section>
-  <div class="grid">`+PL.map(p=>`<section class="card">
+  ${!writable?`<div class="ro-banner"><span>Anda login sebagai <b>${esc(AUTH?.user?.displayName||AUTH?.user?.username)}</b>. Anda hanya dapat mengubah/menyimpan data untuk unit hak akses Anda, namun tetap dapat memantau seluruh ULP di tab Monitoring.</span></div>`:""}
+  <div class="grid">`+(filtered.length?filtered.map(({p,st:sVal})=>`<section class="card pt-card st-${sVal}">
     <div>
-      <div class="row sb" style="margin-bottom:6px"><b>${p}. ${PT[p]}</b>${chip(st(d,p))}</div>
-      <div class="mu">${{
-        1:"Bagan struktur organisasi dengan foto, jabatan & nomor telepon. Otomatis terisi setiap bulan.",
-        2:"File JSA (PDF), minimal 2 file. Tersimpan permanen & masuk ke folder poin saat Lengkap.",
-        3:"SOP dan Instruksi Kerja (PDF). Semua berkas PDF ikut tersimpan ke folder poin saat Lengkap.",
-        4:"Sertifikat Pengawas K3 (PDF), otomatis terisi setiap bulan & masuk folder poin saat Lengkap.",
-        5:"Sertifikat Pengawas Teknik + tgl terbit (berlaku otomatis 3 tahun).",
-        6:"Sertifikat kompetensi pelaksana + tgl terbit (berlaku otomatis 3 tahun).",
-        7:"Prasarana darurat (foto wajib per baris) & struktur tanggap darurat.",
-        8:"Alat ukur dan alat kerja beserta foto eviden.",
-        9:"Kondisi APD tiap karyawan beserta foto eviden.",
-        10:"Khusus unggah file Excel (.xlsx) Time Line sesuai template baku.",
-        11:"Pengelolaan limbah, alat, personil, monitoring & foto dokumentasi.",
-        12:"Surat keterangan sehat pegawai (foto atau PDF, otomatis terisi setiap bulan).",
-        13:"Daftar kendaraan, lisensi pengemudi, dan catatan service kendaraan.",
-        14:"Minimal 4 kegiatan safety per bulan dengan foto eviden.",
-        15:"Foto house keeping semua kendaraan, ruangan kerja, dan gudang.",
-        16:"Segitiga pengaman tiap mobil dan tambahan rambu lainnya dengan foto."
-      }[p]}</div>
+      <div class="row sb" style="margin-bottom:8px;align-items:flex-start;flex-wrap:nowrap">
+        <div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:9px">
+          <span class="pt-num st-${sVal}">${String(p).padStart(2,"0")}</span>
+          <b style="line-height:1.35">${p}. ${PT[p]}</b>
+        </div>
+        ${chip(sVal)}
+      </div>
+      <div class="mu">${descMap[p]}</div>
     </div>
-    <div class="row">
-      <button class="p" data-open="${p}">Buka form</button>
+    <div class="row" style="border-top:1px solid var(--bd);padding-top:10px">
+      <button class="p" data-open="${p}">${writable?"Buka form":"Lihat form"}</button>
       <button data-pdf="${p}">Unduh PDF</button>
     </div>
-  </section>`).join("")+`</div>
+  </section>`).join(""):`<section class="card" style="text-align:center;padding:24px"><div class="mu">Tidak ada poin dengan status <b>${emptyLabel}</b> pada ULP ${UN[unit]} (${blnVal}).</div></section>`)+`</div>
   <div class="card mu" style="border-style:dashed">
-    <b>Info Penyimpanan Google Drive:</b> Poin 1–6 dan Poin 12 otomatis terisi setiap bulan kecuali ada pergantian personil atau pembaruan data. File laporan PDF maupun berkas lampiran asli hanya akan disimpan ke subfolder <code>ULP ${UN[unit]} / ${$("#bln").value} / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
+    <b>Info Penyimpanan Google Drive:</b> Poin 1–6 dan Poin 12 otomatis terisi setiap bulan kecuali ada pergantian personil atau pembaruan data. File laporan PDF maupun berkas lampiran asli hanya akan disimpan ke subfolder <code>ULP ${UN[unit]} / ${blnVal} / [No. Nama Poin]</code> apabila status poin tersebut sudah <b>Lengkap</b>.
   </div>`;
 }
 
 function mon(){
   return`<h1>Monitoring Semua Unit · PT. PLN Services · ${$("#bln").value}</h1>
-  <section class="card"><div class="tw"><table style="min-width:1200px"><tr><th>Unit</th><th>Regu</th><th>Lengkap</th>${PL.map(p=>`<th>Poin ${p}</th>`).join("")}</tr>`+UN.map((u,i)=>{
+  <section class="card"><div class="tw"><table style="min-width:1260px"><tr><th>Unit</th><th>Regu</th><th>Kelengkapan</th>${PL.map(p=>`<th>Poin ${p}</th>`).join("")}</tr>`+UN.map((u,i)=>{
     const du=doc(i);sync15(du,i);sync16(du,i);
     const cnt=PL.filter(p=>st(du,p)==2).length;
-    return`<tr><td><b>ULP ${u}</b></td><td>${RG[i]}</td><td><b>${cnt}/16</b></td>`+PL.map(p=>`<td>${chip(st(du,p))}</td>`).join("")+`</tr>`;
+    const pct=Math.round((cnt/16)*100);
+    const barCol=pct>=100?"var(--ac)":pct>=50?"#D97706":"#DC2626";
+    const tag=canEditUnit(i)?` <span class="chip c2">Admin Unit</span>`:` <span class="chip c1">Pantau</span>`;
+    return`<tr><td><b>ULP ${u}</b>${tag}</td><td>${RG[i]}</td><td class="mon-comp-cell"><div class="mon-comp-top"><b>${cnt}/16</b><span style="font-weight:700;color:${barCol}">${pct}%</span></div><div class="mon-comp-track"><div class="comp-fill" style="width:${pct}%;background:${barCol}"></div></div></td>`+PL.map(p=>`<td>${chip(st(du,p))}</td>`).join("")+`</tr>`;
   }).join("")+`</table></div></section>
   <section class="card row">
     <b>Unduh PDF per poin</b>
@@ -1008,6 +1219,21 @@ async function hydrateImages(){
   }
 }
 
+function applyReadonlyDomLock(){
+  if(!AUTH||tab!=="form")return;
+  if(canEditUnit(unit))return;
+  const appEl=$("#app");
+  appEl.querySelectorAll("input,select,textarea,button[data-add],button[data-del],button[data-clr],button[data-clrf],button[data-swap],button[data-delr],button[data-act='allbaik'],button[data-clr10]").forEach(el=>{
+    el.disabled=true;
+  });
+  appEl.querySelectorAll("label.btn").forEach(lbl=>{
+    if(lbl.querySelector("input[type='file']")){
+      lbl.style.pointerEvents="none";
+      lbl.style.opacity="0.5";
+    }
+  });
+}
+
 function render(){
   $("#t1").className=tab=="mon"?"":"on";
   $("#t2").className=tab=="mon"?"on":"";
@@ -1015,6 +1241,7 @@ function render(){
   if(pt==15)sync15(d,unit);
   if(pt==16)sync16(d,unit);
   $("#app").innerHTML=tab=="mon"?mon():tab=="form"?{1:f1,2:f2,3:f3,4:f4,5:f5,6:f6,7:f7,8:f8,9:f9,10:f10,11:f11,12:f12,13:f13,14:f14,15:f15,16:f16}[pt]():home();
+  applyReadonlyDomLock();
   hydrateImages();
 }
 
@@ -1073,6 +1300,7 @@ function parseExcelDate(val){
 }
 
 async function handleExcelP10Upload(file){
+  if(!canEditUnit(unit)){msg("Akses ditolak untuk unit ini.");return}
   if(!window.XLSX){msg("Pustaka Excel belum termuat.");return}
   const m=$("#bln").value;
   try{
@@ -1200,6 +1428,10 @@ function hydrateFullState(stObj){
 }
 
 function saveAllState(){
+  if(!canEditUnit(unit)){
+    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[unit]+".");
+    return;
+  }
   clearTimeout(timer);
   timer=setTimeout(()=>{
     timer=0;
@@ -1219,7 +1451,9 @@ function saveAllState(){
         const resp=await callGAS({action:"saveState",state:serializeFullState()});
         if(resp&&resp.ok)msg("Database Google Drive tersinkronisasi.");
       }catch(e){
-        msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e));
+        if(String(e&&e.message)!=="UNAUTHORIZED"){
+          msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e));
+        }
       }
     },1200);
   }
@@ -1251,6 +1485,10 @@ function collectPointAttachments(p,u){
 
 /* Save completed point PDF & attachments strictly into HSE_Plan_Unit_DB_2 / [Unit] / [Bulan] / [No. Nama Poin] */
 async function saveCompletedPointToDrive(p,u=unit){
+  if(!canEditUnit(u)){
+    msg("Akses ditolak: Anda tidak berhak menyimpan file untuk ULP "+UN[u]+".");
+    return false;
+  }
   const d=doc(u);
   if(p==15)sync15(d,u);
   if(p==16)sync16(d,u);
@@ -1312,7 +1550,9 @@ async function saveCompletedPointToDrive(p,u=unit){
       return false;
     }
   }catch(e){
-    msg("Gagal menyimpan ke folder Google Drive: "+(e.message||e));
+    if(String(e&&e.message)!=="UNAUTHORIZED"){
+      msg("Gagal menyimpan ke folder Google Drive: "+(e.message||e));
+    }
     return false;
   }
 }
@@ -1339,13 +1579,13 @@ async function pack(f){
 
 document.addEventListener("input",e=>{
   const k=e.target.dataset.k;if(!k)return;
+  if(!canEditUnit(unit))return;
   const[o,f]=ref(k);o[f]=e.target.value;
   refresh();sv();
 });
 
 document.addEventListener("change",async e=>{
   const t=e.target,p=t.dataset.up;
-  if(t.type=="date"&&tab=="form"&&(pt>=4))render();
 
   /* Upload Logo Perusahaan */
   if(t.id==="logo-file"){
@@ -1383,6 +1623,10 @@ document.addEventListener("change",async e=>{
     return;
   }
 
+  if(!AUTH)return;
+
+  if(t.type=="date"&&tab=="form"&&(pt>=4))render();
+
   /* Upload Excel khusus Poin 10 */
   if(t.dataset.upx){
     const f=t.files[0];t.value="";
@@ -1393,6 +1637,7 @@ document.addEventListener("change",async e=>{
 
   /* Upload Foto atau PDF (Poin 12) */
   if(t.dataset.updoc){
+    if(!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
     const f=t.files[0];t.value="";
     if(!f)return;
     if(f.size>2097152){msg("Ukuran "+f.name+" melebihi 2 MB. Kompres dulu lalu unggah ulang.");return}
@@ -1421,6 +1666,7 @@ document.addEventListener("change",async e=>{
 
   /* Upload PDF (Poin 2, 3, 4, 5, 6, 7B) */
   if(t.dataset.upf){
+    if(!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
     const f=t.files[0];if(!f)return;
     if(f.size>2097152){msg("Ukuran "+f.name+" melebihi 2 MB. Kompres dulu lalu unggah ulang.");t.value="";return}
     if(!/\.pdf$/i.test(f.name)){msg("Hanya file PDF yang diterima.");t.value="";return}
@@ -1439,7 +1685,9 @@ document.addEventListener("change",async e=>{
   /* Pindah Kendaraan Antar Unit (Poin 13A) */
   if(t.dataset.mv!==undefined){
     if(t.value!==""){
-      const to=+t.value,v=FL[unit].splice(+t.dataset.mv,1)[0];
+      const to=+t.value;
+      if(!canEditUnit(unit)||!canEditUnit(to)){msg("Akses ditolak untuk memindahkan kendaraan.");return}
+      const v=FL[unit].splice(+t.dataset.mv,1)[0];
       FL[to].push(v);
       sv();msg("Kendaraan "+v.p+" dipindahkan ke ULP "+UN[to]+".");render();
     }
@@ -1448,6 +1696,7 @@ document.addEventListener("change",async e=>{
 
   /* Upload Foto Eviden */
   if(!p)return;
+  if(!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
   msg("Mengompres & mengunggah foto...");
   try{
     for(const f of t.files){
@@ -1471,11 +1720,14 @@ document.addEventListener("click",async e=>{
   }
   const b=e.target.closest("button");if(!b)return;
   const D=b.dataset;
+
+  if(D.homeFilter){homeFilter=D.homeFilter;render();return}
   if(D.act=="home"){tab="home";render()}
   else if(D.tpl10){downloadTemplateP10()}
-  else if(D.clr10){doc().p10={r:[],fn:"",up:"",fid:""};sv();render();msg("Data Excel Poin 10 dihapus.")}
+  else if(D.clr10){if(!canEditUnit(unit))return;doc().p10={r:[],fn:"",up:"",fid:""};sv();render();msg("Data Excel Poin 10 dihapus.")}
   else if(D.saveDrive){await saveCompletedPointToDrive(+D.saveDrive,unit)}
   else if(D.saveAllComplete){
+    if(!canEditUnit(unit)){msg("Akses ditolak.");return}
     const d=doc();sync15(d,unit);sync16(d,unit);
     const comp=PL.filter(p=>st(d,p)==2);
     if(!comp.length){msg("Belum ada poin dengan status Lengkap pada bulan ini. File tidak disimpan ke folder Drive.");return}
@@ -1484,39 +1736,45 @@ document.addEventListener("click",async e=>{
     msg(`Selesai: ${okCnt} dari ${comp.length} poin lengkap disimpan ke subfolder Google Drive masing-masing.`);
   }
   else if(D.zip)zip(+D.zip);
-  else if(D.swap){sw=+D.swap;render()}
+  else if(D.swap){if(!canEditUnit(unit))return;sw=+D.swap;render()}
   else if(D.swno){sw=null;render()}
   else if(D.swok){
+    if(!canEditUnit(unit))return;
     const i=+D.swok;
     ROS[unit][i]={n:"",j:ROS[unit][i].j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}};
     sw=null;sv();render();
     msg("Personil diganti. Isi nama dan foto baru. Sertifikat lama di Poin 6 sudah dihapus.");
   }
   else if(D.addr){
+    if(!canEditUnit(unit))return;
     ROS[unit].push({n:"",j:"Petugas",t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}});
     sv();render();
   }
-  else if(D.delr){ROS[unit].splice(+D.delr,1);sv();render()}
+  else if(D.delr){if(!canEditUnit(unit))return;ROS[unit].splice(+D.delr,1);sv();render()}
   else if(D.clrf){
+    if(!canEditUnit(unit))return;
     const[o,k]=ref(D.clrf);
     Object.assign(o[k],{id:"",nm:"",sz:0,d:"",t:""});
     sv();render();
   }
-  else if(D.act=="allbaik"){doc().p9.r.forEach(x=>x.a=x.a.map(v=>v||"Baik"));sv();render()}
+  else if(D.act=="allbaik"){if(!canEditUnit(unit))return;doc().p9.r.forEach(x=>x.a=x.a.map(v=>v||"Baik"));sv();render()}
   else if(D.open){pt=+D.open;tab="form";render()}
   else if(D.pdf)pdf(+D.pdf);
   else if(D.all){const p=+$("#mp").value;for(let i=0;i<6;i++)await pdf(p,i)}
   else if(D.add){
+    if(!canEditUnit(unit))return;
     const a=D.add.replace(/\.[AB]$/,""),[q,w]=ref(a);
     q[w].push(TPL[D.add]?TPL[D.add]():mk(D.add));
     sv();render();
   }
   else if(D.del){
+    if(!canEditUnit(unit))return;
     const a=D.del.split("."),i=+a.pop();
     ref(a.join(".")+".x")[0].splice(i,1);
     sv();render();
   }
   else if(D.clr){
+    if(!canEditUnit(unit))return;
     const[o,k]=ref(D.clr);
     o[k]="";
     if(o&&typeof o==="object"){
@@ -1529,8 +1787,23 @@ document.addEventListener("click",async e=>{
 
 $("#t1").onclick=()=>{tab="home";render()};
 $("#t2").onclick=()=>{tab="mon";render()};
-$("#unit").onchange=e=>{unit=+e.target.value;render()};
+$("#unit").onchange=e=>{
+  const chosen=+e.target.value;
+  unit=enforceUnitSelectionAccess(chosen);
+  $("#unit").value=String(unit);
+  render();
+};
 $("#bln").onchange=()=>render();
+
+/* Toggle Tema Terang / Gelap */
+if($("#btn-theme")){
+  $("#btn-theme").onclick=()=>{
+    const r=document.documentElement;
+    const isDark=r.getAttribute("data-theme")==="dark";
+    r.setAttribute("data-theme",isDark?"light":"dark");
+    msg(`Tema tampilan diubah ke mode ${isDark?"Terang":"Gelap"}.`);
+  };
+}
 
 /* Modal Konfigurasi Google Drive & Logo */
 $("#btn-cfg").onclick=()=>{$("#gas-url").value=GAS_CFG.url||"";$("#db-root-name").value=GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2";refreshLogoUI();$("#cfg-modal").classList.add("open")};
@@ -1774,7 +2047,7 @@ async function loadFromDrive(){
     }
   }
 }
- 
+
 /* ================= V2 LOGIN, TOKEN SESI & HAK AKSES UNIT ================= */
 const AUTH_SESSION_KEY = "hse_plan_v2_session";
 let AUTH = null;
@@ -1825,877 +2098,116 @@ function enforceUnitSelectionAccess(requestedIdx){
   return found >= 0 ? found : 0;
 }
 
-function showLoginScreen(errMsg = ""){
+function showLoginGate(errText = ""){
   $("#login-gate").style.display = "flex";
   $("#app-shell").style.display = "none";
-  if($("#login-gas-url")) $("#login-gas-url").value = GAS_CFG.url || "";
-  if($("#login-root-folder")) $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2";
-  const lp = $("#login-logo-prev");
-  if(lp) lp.innerHTML = `<img src="${getActiveLogoDataUrl()}" alt="Logo PT. PLN Services">`;
-  const kp = $("#login-k3-prev");
-  if(kp) kp.innerHTML = `<img src="${getActiveK3LogoDataUrl()}" alt="Logo K3">`;
+  $("#login-gas-url").value = GAS_CFG.url || "";
+  $("#login-root-folder").value = GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2";
   const errEl = $("#login-err");
-  if(errEl){
-    if(errMsg){
-      errEl.textContent = errMsg;
-      errEl.classList.add("show");
-    }else{
-      errEl.textContent = "";
-      errEl.classList.remove("show");
-    }
-  }
-}
-
-function showAppScreen(){
-  $("#login-gate").style.display = "none";
-  $("#app-shell").style.display = "block";
-  const badge = $("#session-user-badge");
-  if(badge && AUTH && AUTH.user){
-    const roleLabel = isUnitLay(AUTH.user)
-      ? "Admin Unit Layanan (Semua ULP)"
-      : "Admin ULP " + (AUTH.user.allowedUnits?.[0] || UN[unit]);
-    badge.textContent = `${AUTH.user.displayName || AUTH.user.username} · ${roleLabel}`;
-  }
-  const unitSel = $("#unit");
-  if(unitSel){
-    unit = enforceUnitSelectionAccess(unit);
-    unitSel.value = String(unit);
-    unitSel.disabled = !isUnitLay(AUTH.user);
-    unitSel.title = isUnitLay(AUTH.user)
-      ? "Pilih unit ULP untuk dikelola"
-      : "Terkunci pada unit ULP Anda (" + UN[unit] + ")";
+  if(errText){
+    errEl.textContent = errText;
+    errEl.classList.add("show");
+  }else{
+    errEl.textContent = "";
+    errEl.classList.remove("show");
   }
   refreshLogoUI();
-  render();
 }
 
-async function performLogout(reasonMsg = "Anda telah keluar dari sesi aplikasi."){
-  const tok = AUTH?.token;
-  if(tok && GAS_CFG.url){
-    try{
-      await fetch(GAS_CFG.url,{
-        method:"POST",
-        headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({action:"logout",token:tok,rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"})
-      });
-    }catch(e){}
+function enterAppShell(){
+  $("#login-gate").style.display = "none";
+  $("#app-shell").style.display = "block";
+  const u = AUTH.user;
+  const roleText = isUnitLay(u)
+    ? "Admin Unit Layanan (Semua ULP)"
+    : "Admin ULP (" + (u.allowedUnits || []).join(", ") + ")";
+  $("#session-user-badge").textContent = `${u.displayName || u.username} · ${roleText}`;
+  unit = enforceUnitSelectionAccess(unit);
+  const unitSel = $("#unit");
+  unitSel.value = String(unit);
+  unitSel.disabled = !isUnitLay(u);
+  refreshLogoUI();
+}
+
+async function performLogout(reasonText = ""){
+  const tok = AUTH && AUTH.token;
+  if(GAS_CFG.url && tok){
+    try{ await callGAS({ action: "logout", token: tok }, false); }catch(e){}
   }
   writeStoredSession(null);
-  showLoginScreen(reasonMsg);
+  hideHseProgress();
+  tab = "home";
+  showLoginGate(reasonText);
 }
 
-const _rawCallGAS = callGAS;
-callGAS = async function(payload){
-  if(!GAS_CFG.url) return null;
-  const bodyObj = Object.assign({rootFolder:GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2"}, payload);
-  if(AUTH && AUTH.token && !bodyObj.token){
-    bodyObj.token = AUTH.token;
-  }
-  const res = await fetch(GAS_CFG.url,{
-    method:"POST",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(bodyObj)
-  });
-  if(!res.ok) throw new Error("HTTP "+res.status);
-  const json = await res.json();
-  if(json && json.ok === false && json.code === "UNAUTHORIZED"){
-    await performLogout(json.error || "Sesi berakhir. Silakan login kembali.");
-    throw new Error(json.error || "UNAUTHORIZED");
-  }
-  return json;
-};
+$("#login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const uVal = $("#login-user").value.trim();
+  const pVal = $("#login-pass").value;
+  const gUrl = $("#login-gas-url").value.trim();
+  const rFld = $("#login-root-folder").value.trim() || "HSE_Plan_Unit_DB_2";
 
-const _origSaveAllState = saveAllState;
-saveAllState = function(){
-  if(!canEditUnit(unit)){
-    msg("Akses ditolak: Akun Anda hanya memiliki hak administrator untuk ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
+  if(gUrl !== (GAS_CFG.url || "") || rFld !== (GAS_CFG.rootFolder || "")){
+    GAS_CFG.url = gUrl;
+    GAS_CFG.rootFolder = rFld;
+    localStorage.setItem(CFG_KEY, JSON.stringify(GAS_CFG));
+  }
+
+  if(!GAS_CFG.url){
+    showLoginGate("URL Web App GAS belum diisi. Buka 'Pengaturan Endpoint GAS' di bawah form login dan isi URL /exec terlebih dahulu.");
     return;
   }
-  return _origSaveAllState();
-};
 
-const _origSaveCompletedPointToDrive = saveCompletedPointToDrive;
-saveCompletedPointToDrive = async function(p, u = unit){
-  if(!canEditUnit(u)){
-    msg("Akses ditolak: Anda tidak dapat menyimpan data ke folder Drive milik ULP " + UN[u] + ".");
-    return false;
-  }
-  return _origSaveCompletedPointToDrive(p, u);
-};
+  const btn = $("#btn-login-submit");
+  btn.disabled = true;
+  btn.textContent = "Memverifikasi akun...";
+  $("#login-err").classList.remove("show");
 
-document.addEventListener("input", e => {
-  if(e.target && e.target.dataset && e.target.dataset.k && !canEditUnit(unit)){
-    e.target.value = e.target.defaultValue;
-    msg("Mode pantau: Anda hanya dapat mengubah data ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
-  }
-}, true);
-
-document.addEventListener("change", e => {
-  const t = e.target;
-  if(!t) return;
-  if(t.id === "unit"){
-    unit = enforceUnitSelectionAccess(t.value);
-    t.value = String(unit);
-    render();
-    return;
-  }
-  const isMutationControl = Boolean(t.dataset.up || t.dataset.updoc || t.dataset.upx || t.dataset.upf || t.dataset.mv !== undefined);
-  if(isMutationControl && !canEditUnit(unit)){
-    t.value = "";
-    msg("Akses ditolak: Anda tidak dapat mengunggah atau memindahkan data untuk ULP " + UN[unit] + ".");
-    e.stopImmediatePropagation();
-  }
-}, true);
-
-document.addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if(!b) return;
-  const D = b.dataset || {};
-  const isMutationBtn = Boolean(D.swap || D.swok || D.addr || D.delr || D.clrf || D.act === "allbaik" || D.add || D.del || D.clr || D.clr10 || D.saveDrive || D.saveAllComplete);
-  if(isMutationBtn && !canEditUnit(unit)){
-    msg("Akses ditolak: Akun Anda hanya dapat mengubah data ULP " + (AUTH?.user?.allowedUnits?.[0] || "") + ".");
-    e.stopImmediatePropagation();
-  }
-}, true);
-
-const _origRender = render;
-render = function(){
-  _origRender();
-  if(AUTH && AUTH.user && !isUnitLay(AUTH.user)){
-    const ownName = AUTH.user.allowedUnits?.[0] || "";
-    const appEl = $("#app");
-    if(appEl && !canEditUnit(unit)){
-      const banner = document.createElement("div");
-      banner.className = "ro-banner";
-      banner.innerHTML = `<span><b>Mode Pantau Saja (ULP ${esc(UN[unit])}):</b> Akun Anda terikat pada <b>ULP ${esc(ownName)}</b>. Anda dapat melihat monitoring, namun tidak dapat mengedit atau menyimpan ke folder Drive unit lain.</span>`;
-      appEl.prepend(banner);
-    }
-  }
-};
-
-document.addEventListener("submit", async e => {
-  if(e.target && e.target.id === "login-form"){
-    e.preventDefault();
-    const uVal = ($("#login-user")?.value || "").trim();
-    const pVal = $("#login-pass")?.value || "";
-    const gUrl = ($("#login-gas-url")?.value || "").trim();
-    const gRoot = ($("#login-root-folder")?.value || "").trim();
-    if(gUrl){
-      GAS_CFG.url = gUrl;
-      if(gRoot) GAS_CFG.rootFolder = gRoot;
-      localStorage.setItem(CFG_KEY, JSON.stringify(GAS_CFG));
-    }
-    if(!GAS_CFG.url){
-      showLoginScreen("URL Web App Google Apps Script (/exec) belum diatur. Buka pengaturan endpoint di bawah atau menu Koneksi & Logo.");
-      return;
-    }
-    const btn = $("#btn-login-submit");
-    if(btn) btn.disabled = true;
-    try{
-      const resp = await fetch(GAS_CFG.url,{
-        method:"POST",
-        headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({
-          action:"login",
-          username:uVal,
-          password:pVal,
-          rootFolder:GAS_CFG.rootFolder || "HSE_Plan_Unit_DB_2"
-        })
-      });
-      const data = await resp.json();
-      if(!data || !data.ok || !data.token){
-        showLoginScreen((data && data.error) ? data.error : "Login gagal. Periksa username dan kata sandi.");
-        return;
-      }
+  try{
+    const resp = await callGAS({ action: "login", username: uVal, password: pVal }, false);
+    if(resp && resp.ok && resp.token && resp.user){
       writeStoredSession({
-        token: data.token,
-        expiresAt: data.expiresAt,
-        user: data.user
+        token: resp.token,
+        expiresAt: resp.expiresAt || (Date.now() + 8 * 3600 * 1000),
+        user: resp.user
       });
-      unit = enforceUnitSelectionAccess(0);
-      showAppScreen();
+      $("#login-pass").value = "";
+      enterAppShell();
       await loadFromDrive();
-    }catch(err){
-      showLoginScreen("Gagal menghubungi server login GAS: " + (err && err.message ? err.message : String(err)));
-    }finally{
-      if(btn) btn.disabled = false;
+    }else{
+      showLoginGate((resp && resp.error) || "Login gagal. Periksa username dan kata sandi Anda.");
     }
+  }catch(err){
+    showLoginGate("Gagal terhubung ke server GAS: " + (err.message || err));
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "Masuk ke Aplikasi";
   }
 });
 
+/* ================= INISIALISASI APLIKASI ================= */
 (async()=>{
   refreshLogoUI();
   await openIDB();
-  const cached = localStorage.getItem(STATE_CACHE_KEY);
-  if(cached){
-    try{hydrateFullState(JSON.parse(cached))}catch(e){}
+  const cachedRaw = localStorage.getItem(STATE_CACHE_KEY);
+  if(cachedRaw){
+    try{ hydrateFullState(JSON.parse(cachedRaw)); }catch(e){}
   }
-  const existingSess = readStoredSession();
-  if(!existingSess){
-    showLoginScreen("");
+
+  const stored = readStoredSession();
+  if(!stored){
+    showLoginGate();
     return;
   }
-  AUTH = existingSess;
-  unit = enforceUnitSelectionAccess(unit);
-  showAppScreen();
-  if(GAS_CFG.url) await loadFromDrive();
-  else msg("Aplikasi siap. Klik 'Koneksi & Logo' untuk mengatur URL GAS atau mengganti logo kop surat.");
-})();
-</script>
- <!-- ================= KOMPONEN TANGGAL GABUNGAN (DD/MM/YYYY + DROPDOWN KALENDER) ================= -->
-<style>
-  .tgl-single-wrap {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--bd2);
-    border-radius: 8px;
-    background: var(--cd);
-    overflow: hidden;
-    min-height: 36px;
-    min-width: 142px;
+
+  AUTH = stored;
+  enterAppShell();
+  render();
+  if(GAS_CFG.url){
+    await loadFromDrive();
+  }else{
+    msg("Terhubung dengan cache lokal (atur URL GAS di Koneksi & Logo untuk sinkronisasi Drive).");
   }
-  .tgl-single-wrap:focus-within {
-    border-color: var(--ac);
-    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
-  }
-  .tgl-single-wrap input.tgl-text-input {
-    width: 106px;
-    min-height: 34px;
-    border: none;
-    border-radius: 0;
-    outline: none;
-    padding: 4px 8px;
-    font-size: 13px;
-    background: transparent;
-    color: var(--tx);
-    letter-spacing: 0.3px;
-  }
-  .tgl-single-wrap button.tgl-cal-btn {
-    width: 34px;
-    min-height: 34px;
-    border: none;
-    border-left: 1px solid var(--bd);
-    border-radius: 0;
-    background: var(--hd);
-    color: var(--tx);
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 14px;
-    flex-shrink: 0;
-  }
-  .tgl-single-wrap button.tgl-cal-btn:hover:not(:disabled) {
-    background: var(--ac);
-    color: #fff;
-  }
-  .tgl-pop-panel {
-    position: fixed;
-    z-index: 9999;
-    background: var(--cd);
-    border: 1px solid var(--bd2);
-    border-radius: 10px;
-    padding: 10px;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 248px;
-  }
-  .tgl-pop-row {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .tgl-pop-row select {
-    min-height: 32px;
-    padding: 4px 6px;
-    font-size: 12.5px;
-    border-radius: 6px;
-  }
-  .tgl-pop-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .tgl-pop-actions button {
-    min-height: 30px;
-    padding: 3px 10px;
-    font-size: 12px;
-    border-radius: 6px;
-  }
-</style>
-
-<script>
-(function () {
-  const TARGET_POINTS = new Set([5, 6, 11, 12, 13, 14, 15]);
-  const MONTH_NAMES = [
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-  ];
-  let activePopup = null;
-
-  function closePopup() {
-    if (activePopup) {
-      activePopup.remove();
-      activePopup = null;
-    }
-  }
-
-  document.addEventListener("click", function (ev) {
-    if (activePopup && !activePopup.contains(ev.target) && !ev.target.closest(".tgl-cal-btn")) {
-      closePopup();
-    }
-  });
-
-  function daysInMonth(month, year) {
-    const m = parseInt(month, 10);
-    const y = parseInt(year, 10) || 2026;
-    if (!m || m < 1 || m > 12) return 31;
-    return new Date(y, m, 0).getDate();
-  }
-
-  function isoToDisplay(iso) {
-    const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!m) return "";
-    return `${m[3]}/${m[2]}/${m[1]}`;
-  }
-
-  function parseDisplayToIso(raw) {
-    const clean = String(raw || "").trim();
-    if (!clean) return { iso: "", display: "" };
-
-    let dStr = "", mStr = "", yStr = "";
-    const sepMatch = clean.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})$/);
-    if (sepMatch) {
-      dStr = sepMatch[1];
-      mStr = sepMatch[2];
-      yStr = sepMatch[3];
-    } else {
-      const digits = clean.replace(/\D/g, "");
-      if (digits.length === 8) {
-        dStr = digits.slice(0, 2);
-        mStr = digits.slice(2, 4);
-        yStr = digits.slice(4, 8);
-      } else if (digits.length === 6) {
-        dStr = digits.slice(0, 2);
-        mStr = digits.slice(2, 4);
-        yStr = digits.slice(4, 6);
-      } else {
-        return null;
-      }
-    }
-
-    if (yStr.length === 2) {
-      const yy = parseInt(yStr, 10);
-      yStr = String(yy >= 70 ? 1900 + yy : 2000 + yy);
-    }
-    const yNum = parseInt(yStr, 10);
-    let mNum = parseInt(mStr, 10);
-    let dNum = parseInt(dStr, 10);
-
-    if (isNaN(yNum) || yNum < 1990 || yNum > 2099) return null;
-    if (isNaN(mNum) || mNum < 1 || mNum > 12) return null;
-    const maxD = daysInMonth(mNum, yNum);
-    if (isNaN(dNum) || dNum < 1) return null;
-    if (dNum > maxD) dNum = maxD;
-
-    const dd = String(dNum).padStart(2, "0");
-    const mm = String(mNum).padStart(2, "0");
-    const yyyy = String(yNum);
-    return {
-      iso: `${yyyy}-${mm}-${dd}`,
-      display: `${dd}/${mm}/${yyyy}`
-    };
-  }
-
-  function autoFormatSlash(val) {
-    const digits = String(val || "").replace(/\D/g, "").slice(0, 8);
-    if (digits.length <= 2) return digits;
-    if (digits.length <= 4) return digits.slice(0, 2) + "/" + digits.slice(2);
-    return digits.slice(0, 2) + "/" + digits.slice(2, 4) + "/" + digits.slice(4);
-  }
-
-  function dispatchNativeEvents(el, fireChange) {
-    if (!el) return;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    if (fireChange) {
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
-
-  function openDropdownPicker(anchorBtn, currentIso, onPick) {
-    closePopup();
-    const parts = (currentIso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    const now = new Date();
-    const selYear = parts ? parts[1] : String(now.getFullYear());
-    const selMonth = parts ? parts[2] : String(now.getMonth() + 1).padStart(2, "0");
-    const selDay = parts ? parts[3] : String(now.getDate()).padStart(2, "0");
-
-    const pop = document.createElement("div");
-    pop.className = "tgl-pop-panel";
-
-    const row = document.createElement("div");
-    row.className = "tgl-pop-row";
-
-    const dSel = document.createElement("select");
-    dSel.style.width = "56px";
-    dSel.title = "Tanggal";
-
-    const mSel = document.createElement("select");
-    mSel.style.flex = "1";
-    mSel.title = "Bulan";
-    mSel.innerHTML = MONTH_NAMES.map((nm, idx) => {
-      const v = String(idx + 1).padStart(2, "0");
-      return `<option value="${v}">${nm}</option>`;
-    }).join("");
-    mSel.value = selMonth;
-
-    const ySel = document.createElement("select");
-    ySel.style.width = "72px";
-    ySel.title = "Tahun";
-    const yearList = [];
-    for (let y = 2035; y >= 2018; y--) yearList.push(String(y));
-    ySel.innerHTML = yearList.map(y => `<option value="${y}">${y}</option>`).join("");
-    ySel.value = yearList.includes(selYear) ? selYear : String(now.getFullYear());
-
-    function rebuildDayOptions(preferredDay) {
-      const maxD = daysInMonth(mSel.value, ySel.value);
-      const targetD = Math.min(parseInt(preferredDay || dSel.value || "1", 10), maxD);
-      dSel.innerHTML = Array.from({ length: maxD }, (_, i) => {
-        const v = String(i + 1).padStart(2, "0");
-        return `<option value="${v}">${v}</option>`;
-      }).join("");
-      dSel.value = String(targetD).padStart(2, "0");
-    }
-
-    rebuildDayOptions(selDay);
-    mSel.addEventListener("change", () => rebuildDayOptions(dSel.value));
-    ySel.addEventListener("change", () => rebuildDayOptions(dSel.value));
-
-    row.appendChild(dSel);
-    row.appendChild(mSel);
-    row.appendChild(ySel);
-
-    const actions = document.createElement("div");
-    actions.className = "tgl-pop-actions";
-
-    const todayBtn = document.createElement("button");
-    todayBtn.type = "button";
-    todayBtn.textContent = "Hari Ini";
-    todayBtn.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      const t = new Date();
-      const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-      closePopup();
-      onPick(iso);
-    });
-
-    const applyBtn = document.createElement("button");
-    applyBtn.type = "button";
-    applyBtn.className = "p";
-    applyBtn.textContent = "Pilih";
-    applyBtn.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      const iso = `${ySel.value}-${mSel.value}-${dSel.value}`;
-      closePopup();
-      onPick(iso);
-    });
-
-    actions.appendChild(todayBtn);
-    actions.appendChild(applyBtn);
-
-    pop.appendChild(row);
-    pop.appendChild(actions);
-    document.body.appendChild(pop);
-
-    const rect = anchorBtn.getBoundingClientRect();
-    const left = Math.min(window.innerWidth - 260, Math.max(8, rect.right - 248));
-    const top = (rect.bottom + 110 > window.innerHeight) ? Math.max(8, rect.top - 96) : (rect.bottom + 4);
-    pop.style.left = left + "px";
-    pop.style.top = top + "px";
-    activePopup = pop;
-  }
-
-  function enhanceDateInput(inputEl) {
-    if (!inputEl || inputEl.dataset.tglEnhanced === "1") return;
-    inputEl.dataset.tglEnhanced = "1";
-
-    const readOnly = typeof canEditUnit === "function" && !canEditUnit(unit);
-    const wrap = document.createElement("div");
-    wrap.className = "tgl-single-wrap";
-    inputEl.style.display = "none";
-
-    const textInp = document.createElement("input");
-    textInp.type = "text";
-    textInp.inputMode = "numeric";
-    textInp.maxLength = 10;
-    textInp.placeholder = "DD/MM/YYYY";
-    textInp.title = "Ketik tanggal format DD/MM/YYYY (mis. 30/01/2025) atau klik tombol dropdown";
-    textInp.className = "tgl-text-input";
-    textInp.value = isoToDisplay(inputEl.value);
-    textInp.disabled = readOnly;
-
-    const calBtn = document.createElement("button");
-    calBtn.type = "button";
-    calBtn.className = "tgl-cal-btn";
-    calBtn.title = "Pilih tanggal, bulan, dan tahun dari dropdown";
-    calBtn.innerHTML = "&#9662;";
-    calBtn.disabled = readOnly;
-
-    function commitText(fireFullRender) {
-      const val = textInp.value.trim();
-      if (!val) {
-        if (inputEl.value !== "") {
-          inputEl.value = "";
-          dispatchNativeEvents(inputEl, fireFullRender);
-        }
-        return;
-      }
-      const parsed = parseDisplayToIso(val);
-      if (parsed) {
-        textInp.value = parsed.display;
-        if (inputEl.value !== parsed.iso) {
-          inputEl.value = parsed.iso;
-          dispatchNativeEvents(inputEl, fireFullRender);
-        } else if (fireFullRender) {
-          dispatchNativeEvents(inputEl, true);
-        }
-      } else {
-        // Kembalikan ke nilai valid terakhir jika format salah
-        textInp.value = isoToDisplay(inputEl.value);
-      }
-    }
-
-    textInp.addEventListener("input", function (ev) {
-      ev.stopPropagation();
-      const raw = textInp.value;
-      // Auto-sisipkan "/" saat mengetik angka berurutan (mis. 30012025 -> 30/01/2025)
-      if (/^\d+$/.test(raw) || /^\d{2}\/\d+$/.test(raw) || /^\d{2}\/\d{2}\/\d+$/.test(raw)) {
-        const formatted = autoFormatSlash(raw);
-        if (textInp.value !== formatted) {
-          textInp.value = formatted;
-        }
-      }
-      const parsed = parseDisplayToIso(textInp.value);
-      if (parsed && inputEl.value !== parsed.iso) {
-        inputEl.value = parsed.iso;
-        dispatchNativeEvents(inputEl, false);
-      }
-    });
-
-    textInp.addEventListener("blur", function () {
-      commitText(true);
-    });
-
-    textInp.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter") {
-        ev.preventDefault();
-        commitText(true);
-      }
-    });
-
-    calBtn.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      openDropdownPicker(calBtn, inputEl.value, function (pickedIso) {
-        textInp.value = isoToDisplay(pickedIso);
-        inputEl.value = pickedIso;
-        dispatchNativeEvents(inputEl, true);
-      });
-    });
-
-    wrap.appendChild(textInp);
-    wrap.appendChild(calBtn);
-    inputEl.parentNode.insertBefore(wrap, inputEl.nextSibling);
-  }
-
-  function scanAndEnhanceDates() {
-    if (typeof tab === "undefined" || tab !== "form" || !TARGET_POINTS.has(Number(pt))) return;
-    const appRoot = document.getElementById("app");
-    if (!appRoot) return;
-    appRoot.querySelectorAll("input[type='date']").forEach(enhanceDateInput);
-  }
-
-  const appEl = document.getElementById("app");
-  if (appEl) {
-    new MutationObserver(scanAndEnhanceDates).observe(appEl, { childList: true, subtree: true });
-  }
-  scanAndEnhanceDates();
-})();
-</script>
- <!-- ================= PROGRESS BAR PROSES (MERAYAP HALUS) & KELENGKAPAN POIN ================= -->
-<style>
-  #hse-progress-box {
-    display: none;
-    max-width: 1160px;
-    margin: 6px auto 0;
-    padding: 0 20px;
-  }
-  #hse-progress-box.active {
-    display: block;
-  }
-  .hse-progress-card {
-    background: var(--cd);
-    border: 1px solid var(--bd);
-    border-radius: 10px;
-    padding: 8px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .hse-progress-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--tx);
-    gap: 8px;
-  }
-  .hse-progress-pct {
-    color: var(--ac);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .hse-progress-track {
-    width: 100%;
-    height: 8px;
-    background: var(--hd);
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid var(--bd);
-  }
-  .hse-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--ac);
-    border-radius: 999px;
-    transition: width 0.2s ease;
-  }
-  .unit-comp-wrap {
-    margin-top: 8px;
-    max-width: 340px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .unit-comp-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--tx);
-  }
-  .unit-comp-track {
-    width: 100%;
-    height: 8px;
-    background: var(--hd);
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid var(--bd);
-  }
-  .unit-comp-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.25s ease;
-  }
-  .mon-comp-cell {
-    min-width: 132px;
-  }
-  .mon-comp-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    margin-bottom: 4px;
-    gap: 6px;
-  }
-  .mon-comp-track {
-    width: 100%;
-    height: 7px;
-    background: var(--hd);
-    border-radius: 999px;
-    overflow: hidden;
-    border: 1px solid var(--bd);
-  }
-</style>
-
-<script>
-(function () {
-  const msgEl = document.getElementById("msg");
-  if (!msgEl) return;
-
-  const box = document.createElement("div");
-  box.id = "hse-progress-box";
-  box.innerHTML = `
-    <div class="hse-progress-card">
-      <div class="hse-progress-top">
-        <span id="hse-progress-label">Memproses...</span>
-        <span id="hse-progress-pct" class="hse-progress-pct">0%</span>
-      </div>
-      <div class="hse-progress-track">
-        <div id="hse-progress-fill" class="hse-progress-fill"></div>
-      </div>
-    </div>
-  `;
-  msgEl.parentNode.insertBefore(box, msgEl.nextSibling);
-
-  const labelEl = document.getElementById("hse-progress-label");
-  const pctEl = document.getElementById("hse-progress-pct");
-  const fillEl = document.getElementById("hse-progress-fill");
-  let hideTimer = null;
-  let crawlTimer = null;
-  let currentPct = 0;
-
-  function stopCrawl() {
-    if (crawlTimer) {
-      clearInterval(crawlTimer);
-      crawlTimer = null;
-    }
-  }
-
-  window.setHseProgress = function (pct, label, autoHideMs) {
-    clearTimeout(hideTimer);
-    const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
-    currentPct = clamped;
-    if (label) labelEl.textContent = label;
-    pctEl.textContent = clamped + "%";
-    fillEl.style.width = clamped + "%";
-    box.classList.add("active");
-
-    if (autoHideMs && autoHideMs > 0) {
-      hideTimer = setTimeout(function () {
-        box.classList.remove("active");
-      }, autoHideMs);
-    }
-  };
-
-  window.startSmoothCrawl = function (label, capPct) {
-    stopCrawl();
-    const maxCap = Math.min(90, Math.max(25, Number(capPct) || 85));
-    let p = currentPct > 0 && currentPct < maxCap ? currentPct : 8;
-    window.setHseProgress(p, label, 0);
-    crawlTimer = setInterval(function () {
-      if (p < maxCap) {
-        p += p < 50 ? 4 : 2;
-        if (p > maxCap) p = maxCap;
-        window.setHseProgress(p, label, 0);
-      } else {
-        stopCrawl();
-      }
-    }, 140);
-  };
-
-  window.hideHseProgress = function () {
-    stopCrawl();
-    clearTimeout(hideTimer);
-    box.classList.remove("active");
-    fillEl.style.width = "0%";
-    pctEl.textContent = "0%";
-    currentPct = 0;
-  };
-
-  if (typeof window.msg === "function") {
-    const origMsg = window.msg;
-    window.msg = function (t) {
-      origMsg(t);
-      const s = String(t || "");
-      if (/^menyiapkan|^menyusun|^mengunggah|^mengompres|^menyimpan|^memuat/i.test(s)) {
-        window.startSmoothCrawl(s, 88);
-      } else if (/berhasil|tersimpan|siap\b|terunggah|diunduh|selesai/i.test(s)) {
-        stopCrawl();
-        window.setHseProgress(100, s, 2200);
-      } else if (/gagal|ditolak|peringatan|kesalahan/i.test(s)) {
-        stopCrawl();
-        window.setHseProgress(100, s, 3500);
-      }
-    };
-  }
-
-  if (typeof window.saveCompletedPointToDrive === "function") {
-    const origSavePoint = window.saveCompletedPointToDrive;
-    window.saveCompletedPointToDrive = async function (p, u) {
-      window.startSmoothCrawl(`Menyusun & menyimpan Poin ${p} ke folder Google Drive...`, 90);
-      try {
-        const ok = await origSavePoint(p, u);
-        stopCrawl();
-        if (ok) {
-          window.setHseProgress(100, `Poin ${p} berhasil disimpan ke folder Google Drive.`, 2500);
-        } else {
-          window.hideHseProgress();
-        }
-        return ok;
-      } catch (err) {
-        stopCrawl();
-        window.hideHseProgress();
-        throw err;
-      }
-    };
-  }
-
-  function barColor(pct) {
-    if (pct >= 100) return "var(--ac)";
-    if (pct >= 50) return "#D97706";
-    return "#DC2626";
-  }
-
-  function injectCompletionBars() {
-    const appEl = document.getElementById("app");
-    if (!appEl || typeof tab === "undefined") return;
-
-    if (tab === "home") {
-      const firstCard = appEl.querySelector("section.card.row.sb");
-      if (!firstCard || firstCard.querySelector(".unit-comp-wrap")) return;
-      const d = doc(unit);
-      const done = PL.filter(p => st(d, p) == 2).length;
-      const pct = Math.round((done / 16) * 100);
-      const leftDiv = firstCard.querySelector("div");
-      if (leftDiv) {
-        const wrap = document.createElement("div");
-        wrap.className = "unit-comp-wrap";
-        wrap.innerHTML = `
-          <div class="unit-comp-meta">
-            <span>Kelengkapan Poin: ${done}/16 poin</span>
-            <span style="color:${barColor(pct)}">${pct}%</span>
-          </div>
-          <div class="unit-comp-track">
-            <div class="unit-comp-fill" style="width:${pct}%;background:${barColor(pct)}"></div>
-          </div>
-        `;
-        leftDiv.appendChild(wrap);
-      }
-    } else if (tab === "mon") {
-      const rows = appEl.querySelectorAll("table tr");
-      rows.forEach(function (tr, idx) {
-        if (idx === 0) return;
-        const uIdx = idx - 1;
-        if (uIdx >= UN.length) return;
-        const tdLengkap = tr.children[2];
-        if (!tdLengkap || tdLengkap.classList.contains("mon-comp-cell")) return;
-        const du = doc(uIdx);
-        const done = PL.filter(p => st(du, p) == 2).length;
-        const pct = Math.round((done / 16) * 100);
-        tdLengkap.className = "mon-comp-cell";
-        tdLengkap.innerHTML = `
-          <div class="mon-comp-top">
-            <b>${done}/16</b>
-            <span style="font-weight:700;color:${barColor(pct)}">${pct}%</span>
-          </div>
-          <div class="mon-comp-track">
-            <div class="unit-comp-fill" style="width:${pct}%;background:${barColor(pct)}"></div>
-          </div>
-        `;
-      });
-    }
-  }
-
-  const appRoot = document.getElementById("app");
-  if (appRoot) {
-    new MutationObserver(injectCompletionBars).observe(appRoot, { childList: true });
-  }
-  injectCompletionBars();
 })();
 </script>
 </body>
