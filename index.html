@@ -501,6 +501,7 @@ async function getK3LogoForPdf(){
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbziruqAAxyh6O0oAwy7YZm6yGvJqm-Kp3veS3lIJzaIHE1_N7Tuf5xT4zyQ_vLdhKuTAQ/exec";
 const DEFAULT_ROOT_FOLDER = "HSE_Plan_Unit_DB_2";
 const STATE_CACHE_KEY="hse_plan_state_cache_v2";
+const STATE_CONFLICT_CACHE_KEY="hse_plan_state_conflict_draft_v1";
 const GAS_CFG={
   url:DEFAULT_GAS_URL,
   rootFolder:DEFAULT_ROOT_FOLDER
@@ -634,6 +635,7 @@ async function uploadAssetToDrive(fileOrBlob,filename,mimeType,meta={}){
 
 /* ================= STATE & DATE HELPERS ================= */
 let docs={},tab="home",pt=1,unit=2,timer=0,syncTimer=0,homeFilter="all";
+let STATE_REVISION=0, STATE_SYNC_CONFLICT=false, STATE_SYNC_READY=false, syncRunning=false, pendingSyncState=null;
 const d0=new Date();$("#bln").value=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0");
 $("#unit").innerHTML=UN.map((u,i)=>`<option value="${i}"${i==unit?" selected":""}>ULP ${u}</option>`).join("");
 const key=(u=unit)=>$("#bln").value+"_"+u;
@@ -1432,6 +1434,56 @@ function hydrateFullState(stObj){
   }
 }
 
+function runStateSyncQueue(){
+  if(syncRunning || STATE_SYNC_CONFLICT || !STATE_SYNC_READY || !GAS_CFG.url) return;
+  syncRunning=true;
+  (async()=>{
+    try{
+      while(pendingSyncState && !STATE_SYNC_CONFLICT){
+        const snapshot=pendingSyncState;
+        pendingSyncState=null;
+        const resp=await callGAS({
+          action:"saveState",
+          state:snapshot,
+          baseRevision:STATE_REVISION
+        });
+        if(resp&&resp.ok){
+          if(Number.isFinite(Number(resp.revision)))STATE_REVISION=Number(resp.revision);
+          msg("Database Google Drive tersinkronisasi.");
+          continue;
+        }
+        if(resp&&resp.code==="CONFLICT"){
+          STATE_SYNC_CONFLICT=true;
+          pendingSyncState=null;
+          try{
+            localStorage.setItem(STATE_CONFLICT_CACHE_KEY,JSON.stringify({
+              savedAt:new Date().toISOString(),
+              baseRevision:STATE_REVISION,
+              serverRevision:resp.revision,
+              state:snapshot
+            }));
+          }catch(cacheErr){}
+          msg("PERINGATAN: Database berubah dari pengguna lain. Draft perubahan Anda disimpan terpisah di browser, tetapi belum masuk database. Klik Muat Ulang DB sebelum mengedit kembali.");
+          break;
+        }
+        if(resp&&resp.code==="REVISION_REQUIRED"){
+          STATE_SYNC_CONFLICT=true;
+          pendingSyncState=null;
+          try{localStorage.setItem(STATE_CONFLICT_CACHE_KEY,JSON.stringify({savedAt:new Date().toISOString(),baseRevision:STATE_REVISION,state:snapshot}));}catch(cacheErr){}
+          msg(resp.error||"Perbarui aplikasi ke versi terbaru sebelum menyimpan.");
+          break;
+        }
+        throw new Error((resp&&resp.error)||"Respons penyimpanan tidak valid.");
+      }
+    }catch(e){
+      if(String(e&&e.message)!=="UNAUTHORIZED")msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e));
+    }finally{
+      syncRunning=false;
+      if(pendingSyncState && !STATE_SYNC_CONFLICT)runStateSyncQueue();
+    }
+  })();
+}
+
 function saveAllState(){
   if(!canEditUnit(unit)){
     msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[unit]+".");
@@ -1441,8 +1493,9 @@ function saveAllState(){
   timer=setTimeout(()=>{
     timer=0;
     try{
-      localStorage.setItem(STATE_CACHE_KEY,JSON.stringify(serializeFullState()));
-      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (atur URL GAS di Koneksi & Logo untuk sinkronisasi Google Drive).");
+      const snapshot=serializeFullState();
+      localStorage.setItem(STATE_CACHE_KEY,JSON.stringify(snapshot));
+      msg(GAS_CFG.url?"Tersimpan di browser; menunggu sinkronisasi database...":"Tersimpan di browser (atur URL GAS di Koneksi & Logo untuk sinkronisasi Google Drive).");
     }catch(e){
       msg("Peringatan penyimpanan lokal: "+(e.message||e));
     }
@@ -1450,16 +1503,18 @@ function saveAllState(){
 
   if(GAS_CFG.url){
     clearTimeout(syncTimer);
-    syncTimer=setTimeout(async()=>{
+    syncTimer=setTimeout(()=>{
       syncTimer=0;
-      try{
-        const resp=await callGAS({action:"saveState",state:serializeFullState()});
-        if(resp&&resp.ok)msg("Database Google Drive tersinkronisasi.");
-      }catch(e){
-        if(String(e&&e.message)!=="UNAUTHORIZED"){
-          msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e));
-        }
+      if(STATE_SYNC_CONFLICT){
+        msg("Penyimpanan otomatis dihentikan karena ada konflik revisi. Muat ulang database terlebih dahulu.");
+        return;
       }
+      if(!STATE_SYNC_READY){
+        msg("Database server belum selesai dimuat. Perubahan belum dikirim ke Google Drive.");
+        return;
+      }
+      pendingSyncState=serializeFullState();
+      runStateSyncQueue();
     },1200);
   }
 }
@@ -2016,10 +2071,14 @@ async function pdf(p,u=unit){
 
 async function loadFromDrive(){
   if(!GAS_CFG.url)return;
+  STATE_SYNC_READY=false;
   msg("Memuat database dari Google Drive...");
   try{
     const resp=await callGAS({action:"loadState"});
     if(resp&&resp.ok){
+      STATE_REVISION=Number.isFinite(Number(resp.revision))?Number(resp.revision):0;
+      STATE_SYNC_CONFLICT=false;
+      pendingSyncState=null;
       const stData=resp.state;
       const hasData=stData&&typeof stData==="object"&&(stData.UL||stData.docs||stData.PERM_P12||stData.ROS||stData.PERM||stData.FL);
       if(hasData){
@@ -2031,11 +2090,14 @@ async function loadFromDrive(){
       unit=enforceUnitSelectionAccess(unit);
       if($("#unit"))$("#unit").value=String(unit);
       render();
-      msg(hasData?"Database Google Drive berhasil dimuat.":"Database Google Drive kosong. Cache lokal tidak diterapkan otomatis agar data lama tidak dianggap data server.");
+      STATE_SYNC_READY=true;
+      msg(hasData?"Database Google Drive berhasil dimuat (revisi "+STATE_REVISION+").":"Database Google Drive kosong (revisi 0). Cache lokal tidak diterapkan otomatis agar data lama tidak dianggap data server.");
     }else{
+      STATE_SYNC_READY=false;
       msg("Gagal memuat data dari Drive: "+(resp&&resp.error?resp.error:"Respons tidak valid"));
     }
   }catch(e){
+    STATE_SYNC_READY=false;
     if(String(e&&e.message)!=="UNAUTHORIZED"){
       msg("Gagal memuat data dari Google Drive: "+(e.message?e.message:String(e)));
     }
