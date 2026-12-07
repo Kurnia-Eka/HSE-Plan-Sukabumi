@@ -110,8 +110,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.fg label{font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
 
 /* Status Bar & Smooth Progress Bar */
-#msg{padding:10px 20px 0;font-size:13px;color:var(--mu);max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:36px}
-.badge-sync{font-size:12px;padding:4px 11px;border-radius:99px;background:var(--hd);color:var(--ac-dark);font-weight:700;transition:background-color .2s ease,color .2s ease}
+#msg{padding:10px 20px 0;font-size:13px;color:var(--mu);max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge-sync{font-size:12px;padding:4px 11px;border-radius:99px;background:var(--hd);color:var(--ac-dark);font-weight:700}
 :root[data-theme="dark"] .badge-sync{color:#6EE7B7}
 #hse-progress-box{display:none;max-width:1180px;margin:8px auto 0;padding:0 20px}
 #hse-progress-box.active{display:block}
@@ -327,7 +327,7 @@ const FLD={
 };
 
 const FL={};for(const i in FLD)FL[i]=JSON.parse(JSON.stringify(FLD[i]));
-const ROS={};for(const i in RS)ROS[i]=RS[i].map(([n,j])=>({n,j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}}));
+const ROS={};for(const i in RS)ROS[i]=RS[i].map(([n,j])=>({n,j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""},k:""}));
 const $=s=>document.querySelector(s),n=v=>+v||0;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const poinFolderName=p=>`${p}. ${PT[p]}`;
@@ -757,7 +757,7 @@ const UL0=()=>({
   k:{n:"A'in Syamsudin",t:"",f:""},
   p:{n:"Kurnia Eka Munggaran",t:"",f:""},
   c4:[{l:"Sertifikat Pengawas K3",id:"",nm:"",sz:0,d:""}],
-  c5:[{l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:""}]
+  c5:[{l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:"",k:""}]
 });
 let UL=UL0();
 let ULBASE=JSON.parse(JSON.stringify(UL));
@@ -799,11 +799,18 @@ function st2(d,p){
     const c=UL.c5[0];
     if(!c||!c.id)return 0;
     const exp=addy3(c.t);
-    return c.t&&exp>=TD?2:1;
+    const hasKet=String(c.k||"").trim().length>0;
+    return c.t&&(exp>=TD||hasKet)?2:1;
   }
   if(p==6){
-    if(!R.some(x=>(x.c&&x.c.id)||x.k))return 0;
-    return R.length&&R.every(x=>(x.c&&x.c.id&&x.c.t&&addy3(x.c.t)>=TD)||(!x.c?.id&&x.k))?2:1;
+    if(!R.some(x=>(x.c&&x.c.id)||String(x.k||"").trim()))return 0;
+    return R.length&&R.every(x=>{
+      const hasKet=String(x.k||"").trim().length>0;
+      if(x.c&&x.c.id){
+        return Boolean(x.c.t)&&(addy3(x.c.t)>=TD||hasKet);
+      }
+      return hasKet;
+    })?2:1;
   }
   if(p==10){
     const r=d.p10.r;
@@ -884,16 +891,9 @@ function hideHseProgress(){
 }
 
 const chip=s=>`<span class="chip c${s}">${SL[s]}</span>`;
-const setSyncBadge=(txt,state="idle")=>{
-  const b=$("#sync-badge");if(!b)return;
-  b.textContent=txt;
-  if(state==="syncing"){b.style.background="var(--md)";b.style.color="var(--mdt)"}
-  else if(state==="error"){b.style.background="var(--no)";b.style.color="var(--nt)"}
-  else{b.style.background="var(--hd)";b.style.color=""}
-};
-const msg=(t,opts={})=>{
+const msg=(t,silent=false)=>{
   const el=$("#msg-text");if(el)el.textContent=t;
-  if(opts.silent)return;
+  if(silent)return;
   const s=String(t||"");
   if(/^menyiapkan|^menyusun|^mengunggah|^mengompres|^menyimpan|^memuat|^mengimpor/i.test(s)){
     startHseCrawl(s,88);
@@ -915,10 +915,11 @@ const ref=p=>{
   return[o,a[a.length-1]];
 };
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-/* Input tanggal kombinasi: dropdown Tanggal/Bulan/Tahun + input tanggal manual (kalender). Nilai tersimpan sebagai YYYY-MM-DD pada data-k yang sama. */
+/* Input tanggal kombinasi: dropdown Tanggal/Bulan/Tahun + input ketik manual cepat DD/MM/YYYY (tanda "/" otomatis). Nilai tersimpan sebagai YYYY-MM-DD pada data-k yang sama. */
 function dateCombo(k,v,label){
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");
   const Y=m?+m[1]:0,M=m?+m[2]:0,D=m?+m[3]:0,cy=new Date().getFullYear();
+  const disp=m?`${m[3]}/${m[2]}/${m[1]}`:"";
   let y0=cy-10,y1=cy+10;
   if(Y&&Y<y0)y0=Y;
   if(Y&&Y>y1)y1=Y;
@@ -927,24 +928,89 @@ function dateCombo(k,v,label){
   for(let i=1;i<=31;i++)dO+=o(i,i,i===D);
   for(let i=0;i<12;i++)mO+=o(i+1,BULAN[i],i+1===M);
   for(let i=y0;i<=y1;i++)yO+=o(i,i,i===Y);
-  return`<div class="dc"><div class="dc-row"><select aria-label="${esc(label)} - tanggal" data-dc-part="d">${dO}</select><select aria-label="${esc(label)} - bulan" data-dc-part="m">${mO}</select><select aria-label="${esc(label)} - tahun" data-dc-part="y">${yO}</select></div><input class="in" type="date" aria-label="${esc(label)}" data-k="${k}" value="${esc(v)}"></div>`;
+  return`<div class="dc"><div class="dc-row"><select aria-label="${esc(label)} - tanggal" data-dc-part="d">${dO}</select><select aria-label="${esc(label)} - bulan" data-dc-part="m">${mO}</select><select aria-label="${esc(label)} - tahun" data-dc-part="y">${yO}</select></div><input class="in" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY (contoh: 11/12/2026)" aria-label="${esc(label)} (DD/MM/YYYY)" data-dc-text="1" value="${esc(disp)}"><input type="hidden" data-k="${k}" value="${esc(v)}"></div>`;
+}
+function syncDateComboUI(box,iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");
+  const d=box.querySelector('[data-dc-part="d"]'),mo=box.querySelector('[data-dc-part="m"]'),y=box.querySelector('[data-dc-part="y"]'),txt=box.querySelector('[data-dc-text]');
+  if(m){
+    const yy=+m[1],mm=+m[2],dd=+m[3];
+    if(y&&![...y.options].some(op=>+op.value===yy)){
+      const opt=document.createElement("option");
+      opt.value=String(yy);opt.textContent=String(yy);
+      y.appendChild(opt);
+    }
+    if(d)d.value=String(dd);
+    if(mo)mo.value=String(mm);
+    if(y)y.value=String(yy);
+    if(txt&&document.activeElement!==txt)txt.value=`${m[3]}/${m[2]}/${m[1]}`;
+  }else{
+    if(d)d.value="";
+    if(mo)mo.value="";
+    if(y)y.value="";
+    if(txt&&document.activeElement!==txt)txt.value="";
+  }
 }
 function handleDateCombo(t){
   if(!canEditUnit(unit))return;
   const box=t.closest(".dc");if(!box)return;
-  const d=box.querySelector('[data-dc-part="d"]'),mo=box.querySelector('[data-dc-part="m"]'),y=box.querySelector('[data-dc-part="y"]'),x=box.querySelector('input[type="date"]');
+  const d=box.querySelector('[data-dc-part="d"]'),mo=box.querySelector('[data-dc-part="m"]'),y=box.querySelector('[data-dc-part="y"]'),txt=box.querySelector('[data-dc-text]'),x=box.querySelector('input[type="hidden"][data-k]');
   let iso="";
   if(d.value&&mo.value&&y.value){
     const last=new Date(+y.value,+mo.value,0).getDate(),dd=Math.min(+d.value,last);
     d.value=String(dd);
     iso=y.value+"-"+String(mo.value).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
+    if(txt)txt.value=`${String(dd).padStart(2,"0")}/${String(mo.value).padStart(2,"0")}/${y.value}`;
   }else if(d.value||mo.value||y.value){
     return; /* menunggu ketiga pilihan terisi */
+  }else if(txt){
+    txt.value="";
   }
   if(x.value===iso)return;
   x.value=iso;
   x.dispatchEvent(new Event("input",{bubbles:true}));
-  x.dispatchEvent(new Event("change",{bubbles:true}));
+  if(tab=="form"&&pt>=4)render();
+}
+function handleDateTextInput(t,isBlur=false){
+  if(!canEditUnit(unit))return;
+  const box=t.closest(".dc");if(!box)return;
+  const x=box.querySelector('input[type="hidden"][data-k]');
+  const digits=String(t.value||"").replace(/\D/g,"").slice(0,8);
+  let formatted="";
+  if(digits.length<=2){
+    formatted=digits;
+  }else if(digits.length<=4){
+    formatted=digits.slice(0,2)+"/"+digits.slice(2);
+  }else{
+    formatted=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
+  }
+  if(t.value!==formatted)t.value=formatted;
+
+  if(digits.length===8){
+    const dd=+digits.slice(0,2),mm=+digits.slice(2,4),yy=+digits.slice(4,8);
+    if(mm>=1&&mm<=12&&yy>=1900&&yy<=2100){
+      const last=new Date(yy,mm,0).getDate();
+      const validDay=Math.max(1,Math.min(dd,last));
+      const iso=`${yy}-${String(mm).padStart(2,"0")}-${String(validDay).padStart(2,"0")}`;
+      const normDisp=`${String(validDay).padStart(2,"0")}/${String(mm).padStart(2,"0")}/${yy}`;
+      if(t.value!==normDisp)t.value=normDisp;
+      syncDateComboUI(box,iso);
+      if(x.value!==iso){
+        x.value=iso;
+        x.dispatchEvent(new Event("input",{bubbles:true}));
+        if(isBlur&&tab=="form"&&pt>=4)render();
+      }
+    }
+  }else if(digits.length===0){
+    syncDateComboUI(box,"");
+    if(x.value!==""){
+      x.value="";
+      x.dispatchEvent(new Event("input",{bubbles:true}));
+      if(isBlur&&tab=="form"&&pt>=4)render();
+    }
+  }else if(isBlur&&tab=="form"&&pt>=4&&x.value){
+    render();
+  }
 }
 const inp=(p,v,l,t="text",c="in")=>`<input class="${c}" type="${t}" aria-label="${l}" data-k="${p}" value="${esc(v)}">`;
 const sel=(p,v,o,l)=>`<select class="in" aria-label="${l}" data-k="${p}">${o.map(x=>`<option value="${esc(x)}"${x==v?" selected":""}>${esc(x||"Pilih")}</option>`).join("")}</select>`;
@@ -1047,18 +1113,21 @@ function f4(){
 }
 
 function f5(){
-  const c=UL.c5[0]||(UL.c5[0]={l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:""});
+  const c=UL.c5[0]||(UL.c5[0]={l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:"",k:""});
   const exp=addy3(c.t);
-  return head()+cd("Sertifikat Pengawas Teknik: "+esc(UL.k.n),`<div class="mu" style="margin-bottom:8px">Unggah sertifikat dan isi <b>Tanggal terbit sertifikat</b>. Masa berlaku terhitung otomatis <b>3 tahun</b> dari tanggal terbit, dan otomatis tampil setiap bulan kecuali ada pembaruan.</div><div class="tw"><table><tr><th>Nama Pengawas Teknik</th><th>Berkas Sertifikat</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Tahun)</th><th>Status</th></tr><tr><td>${esc(UL.k.n)}</td><td>${c.id?esc(c.nm)+" · "+szf(c.sz)+" "+lnk(c)+" "+upf("L.c5.0","Ganti")+` <button data-clrf="L.c5.0">Hapus</button>`:upf("L.c5.0","Unggah Sertifikat (PDF)")}</td><td>${dateCombo("L.c5.0.t",c.t,"Tanggal Terbit")}</td><td><b>${fd(exp)}</b></td><td>${!c.id?'<span class="chip c0">Belum ada berkas</span>':!c.t?'<span class="chip c1">Isi tanggal terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':'<span class="chip c0">Kedaluwarsa</span>'}</td></tr></table></div>`);
+  const hasKet=String(c.k||"").trim().length>0;
+  const stCell=!c.id?'<span class="chip c0">Belum ada berkas</span>':!c.t?'<span class="chip c1">Isi tanggal terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':hasKet?'<span class="chip c2">Kedaluwarsa (ada ket.)</span>':'<span class="chip c0">Kedaluwarsa</span>';
+  return head()+cd("Sertifikat Pengawas Teknik: "+esc(UL.k.n),`<div class="mu" style="margin-bottom:8px">Unggah sertifikat dan isi <b>Tanggal terbit sertifikat</b>. Masa berlaku terhitung otomatis <b>3 tahun</b> dari tanggal terbit. Jika masa berlaku kedaluwarsa, status tetap dihitung <b>Lengkap</b> apabila dilengkapi dengan <b>Keterangan</b>.</div><div class="tw"><table><tr><th>Nama Pengawas Teknik</th><th>Berkas Sertifikat</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Tahun)</th><th>Status</th><th>Keterangan</th></tr><tr><td>${esc(UL.k.n)}</td><td>${c.id?esc(c.nm)+" · "+szf(c.sz)+" "+lnk(c)+" "+upf("L.c5.0","Ganti")+` <button data-clrf="L.c5.0">Hapus</button>`:upf("L.c5.0","Unggah Sertifikat (PDF)")}</td><td>${dateCombo("L.c5.0.t",c.t,"Tanggal Terbit")}</td><td><b>${fd(exp)}</b></td><td>${stCell}</td><td>${inp("L.c5.0.k",c.k||"","Keterangan")}</td></tr></table></div>`);
 }
 
 function f6(){
   const R=ROS[unit]||[];
   R.forEach(x=>{if(!x.c)x.c={id:"",nm:"",sz:0,d:"",t:""}});
   const k=R.filter(x=>x.c.id).length;
-  return head()+cd("Sertifikat kompetensi pelaksana pekerjaan",`<div class="mu">Unggah sertifikat PDF (maks. 2 MB) dan isi <b>Tanggal terbit sertifikat</b>; masa berlaku otomatis terhitung <b>3 tahun</b> dari tanggal terbit. Otomatis tampil setiap bulan kecuali ada pergantian personil atau pembaruan sertifikat.</div><div style="font-weight:600;margin:6px 0">${k} dari ${R.length} pegawai memiliki sertifikat</div><div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>File Sertifikat (PDF)</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Thn)</th><th>Status</th><th>Keterangan</th></tr>`+R.map((x,i)=>{
+  return head()+cd("Sertifikat kompetensi pelaksana pekerjaan",`<div class="mu">Unggah sertifikat PDF (maks. 2 MB) dan isi <b>Tanggal terbit sertifikat</b>; masa berlaku otomatis terhitung <b>3 tahun</b> dari tanggal terbit. Apabila masa berlaku sertifikat kedaluwarsa, status tetap dinilai <b>Lengkap</b> jika dilengkapi dengan <b>Keterangan</b>.</div><div style="font-weight:600;margin:6px 0">${k} dari ${R.length} pegawai memiliki sertifikat</div><div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>File Sertifikat (PDF)</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Thn)</th><th>Status</th><th>Keterangan</th></tr>`+R.map((x,i)=>{
     const exp=addy3(x.c.t);
-    const stCell=!x.c.id?(x.k?'<span class="chip c1">Tanpa sertifikat (ada ket.)</span>':'<span class="chip c0">Belum ada</span>'):!x.c.t?'<span class="chip c1">Isi tgl terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':'<span class="chip c0">Kedaluwarsa</span>';
+    const hasKet=String(x.k||"").trim().length>0;
+    const stCell=!x.c.id?(hasKet?'<span class="chip c2">Tanpa sertifikat (ada ket.)</span>':'<span class="chip c0">Belum ada</span>'):!x.c.t?'<span class="chip c1">Isi tgl terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':hasKet?'<span class="chip c2">Kedaluwarsa (ada ket.)</span>':'<span class="chip c0">Kedaluwarsa</span>';
     return`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.j)}</td><td>${x.c.id?esc(x.c.nm)+" · "+szf(x.c.sz)+" "+lnk(x.c)+" "+upf(`R.${i}.c`,"Ganti")+` <button data-clrf="R.${i}.c">Hapus</button>`:upf(`R.${i}.c`,"Unggah PDF")}</td><td>${dateCombo(`R.${i}.c.t`,x.c.t,"Tanggal Terbit")}</td><td><b>${fd(exp)}</b></td><td>${stCell}</td><td>${inp(`R.${i}.k`,x.k,"Keterangan")}</td></tr>`;
   }).join("")+`</table></div>`);
 }
@@ -1555,25 +1624,30 @@ function hydrateFullState(stObj,fromCache){
 }
 
 function hydrateFromLocalCache(){
+  let raw=null;
+  try{raw=localStorage.getItem(STATE_CACHE_KEY)}catch(e){}
+  if(!raw)return;
   try{
-    const raw=localStorage.getItem(STATE_CACHE_KEY);
-    if(!raw)return;
-    const parsed=JSON.parse(raw);
-    const me=AUTH&&AUTH.user&&AUTH.user.username;
-    if(parsed&&parsed.owner&&me&&parsed.owner!==me)return;
-    hydrateFullState(parsed,true);
+    const obj=JSON.parse(raw);
+    const me=(AUTH&&AUTH.user&&AUTH.user.username)||"";
+    if(!obj.owner||!me||obj.owner===me){
+      hydrateFullState(obj,true);
+    }
   }catch(e){}
 }
 
-async function flushServerSync(silent=false){
+function setSyncBadge(text){
+  const b=$("#sync-badge");
+  if(b)b.textContent=text;
+}
+
+async function flushServerSync(opts={}){
+  const silent=Boolean(opts.silent);
   if(!GAS_CFG.url||!AUTH||!AUTH.token)return true;
   const packData=serializeForServer();
   const hasUlChanges=Object.keys(packData.payload.UL||{}).length>0;
-  if(!packData.units.length&&!hasUlChanges){
-    setSyncBadge("Google Drive DB · Tersinkron","idle");
-    return true;
-  }
-  setSyncBadge("Menyinkronkan ke Drive...","syncing");
+  if(!packData.units.length&&!hasUlChanges)return true;
+  setSyncBadge("Menyinkronkan ke Drive...");
   try{
     const resp=await callGAS({action:"saveState",state:packData.payload});
     if(resp&&resp.ok){
@@ -1582,17 +1656,17 @@ async function flushServerSync(silent=false){
       });
       ULBASE=packData.ulSnap;
       persistLocal();
-      setSyncBadge("Google Drive DB · Tersinkron","idle");
-      msg("Database Google Drive tersinkronisasi.",{silent});
+      setSyncBadge("Google Drive DB · Tersinkron");
+      msg("Database Google Drive tersinkronisasi.",silent);
       return true;
     }else if(resp&&resp.error){
-      setSyncBadge("Sinkronisasi Gagal","error");
-      msg("Gagal sinkronisasi ke Google Drive: "+resp.error,{silent});
+      setSyncBadge("Google Drive DB · Gagal sinkron");
+      msg("Gagal sinkronisasi ke Google Drive: "+resp.error,silent);
     }
   }catch(e){
     if(String(e&&e.message)!=="UNAUTHORIZED"){
-      setSyncBadge("Sinkronisasi Gagal","error");
-      msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e),{silent});
+      setSyncBadge("Google Drive DB · Gagal sinkron");
+      msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e),silent);
     }
   }
   return false;
@@ -1600,21 +1674,17 @@ async function flushServerSync(silent=false){
 
 function saveAllState(targetUnit=unit,isSharedUL=false){
   if(!isSharedUL&&!canEditUnit(targetUnit)){
-    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[targetUnit]+".");
+    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[targetUnit]+".",true);
     return;
   }
   if(!isSharedUL)markDirty(targetUnit);
+  if(GAS_CFG.url)setSyncBadge("Menunggu sinkronisasi...");
 
   clearTimeout(timer);
   timer=setTimeout(()=>{
     timer=0;
     if(persistLocal()){
-      if(GAS_CFG.url){
-        setSyncBadge("Menunggu sinkronisasi...","syncing");
-        msg("Perubahan tersimpan lokal, menyinkronkan ke Google Drive...",{silent:true});
-      }else{
-        msg("Tersimpan di browser (atur URL GAS di Koneksi & Logo untuk sinkronisasi Google Drive).",{silent:true});
-      }
+      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (sinkronisasi lokal aktif).",true);
     }
   },300);
 
@@ -1622,7 +1692,7 @@ function saveAllState(targetUnit=unit,isSharedUL=false){
     clearTimeout(syncTimer);
     syncTimer=setTimeout(()=>{
       syncTimer=0;
-      syncPromise=flushServerSync(true);
+      syncPromise=flushServerSync({silent:true});
     },1200);
   }
 }
@@ -1746,11 +1816,23 @@ async function pack(f){
 }
 
 document.addEventListener("input",e=>{
-  const k=e.target.dataset.k;if(!k)return;
+  const t=e.target;
+  if(t.dataset.dcText){
+    handleDateTextInput(t,false);
+    return;
+  }
+  const k=t.dataset.k;if(!k)return;
   const isSharedUL=k.startsWith("L.");
   if(!isSharedUL&&!canEditUnit(unit))return;
-  const[o,f]=ref(k);o[f]=e.target.value;
+  const[o,f]=ref(k);o[f]=t.value;
   refresh();sv(unit,isSharedUL);
+});
+
+document.addEventListener("focusout",e=>{
+  const t=e.target;
+  if(t&&t.dataset&&t.dataset.dcText){
+    handleDateTextInput(t,true);
+  }
 });
 
 document.addEventListener("change",async e=>{
@@ -1852,7 +1934,8 @@ document.addEventListener("change",async e=>{
       const id=await uploadAssetToDrive(f,f.name,"application/pdf",{unit,bulan:$("#bln").value,poin:pt,isSharedUL,isComplete:false});
       const[o,k]=ref(targetPath);
       const prevT=(o[k]&&o[k].t)||"";
-      const v={id,nm:f.name,sz:f.size,d:TD,t:prevT};
+      const prevK=(o[k]&&o[k].k)||"";
+      const v={id,nm:f.name,sz:f.size,d:TD,t:prevT,k:prevK};
       if(Array.isArray(o[k]))o[k].push(v);else Object.assign(o[k],v);
       sv(unit,isSharedUL);render();msg("Berkas PDF terunggah ke database Google Drive.");
     }catch(x){msg("Gagal mengunggah PDF: "+(x.message||x))}
@@ -1920,13 +2003,13 @@ document.addEventListener("click",async e=>{
   else if(D.swok){
     if(!canEditUnit(unit))return;
     const i=+D.swok;
-    ROS[unit][i]={n:"",j:ROS[unit][i].j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}};
+    ROS[unit][i]={n:"",j:ROS[unit][i].j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""},k:""};
     sw=null;sv();render();
     msg("Personil diganti. Isi nama dan foto baru. Sertifikat lama di Poin 6 sudah dihapus.");
   }
   else if(D.addr){
     if(!canEditUnit(unit))return;
-    ROS[unit].push({n:"",j:"Petugas",t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}});
+    ROS[unit].push({n:"",j:"Petugas",t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""},k:""});
     sv();render();
   }
   else if(D.delr){if(!canEditUnit(unit))return;ROS[unit].splice(+D.delr,1);sv();render()}
@@ -2126,7 +2209,7 @@ async function buildPdfDoc(p,u=unit){
   if(p==2){const F=PM(u).p2;T(["No","Nama berkas","Ukuran","Tanggal unggah"],F.map((x,i)=>[i+1,x.nm,sz(x.sz),fd(x.d)]));cnt("Jumlah file: "+F.length+" (minimal 2)")}
   if(p==3){const S3=PM(u).p3;T(["No","Dokumen","Nama berkas","Ukuran","Tanggal unggah"],S3.map((x,i)=>[i+1,x.t,x.id?x.nm:"Belum ada berkas",x.id?sz(x.sz):"-",x.id?fd(x.d):"-"]));cnt("Jumlah file: "+S3.filter(x=>x.id).length+" dari "+S3.length+" dokumen")}
   if(p==4){const c=UL.c4[0];T(["Nama Pengawas K3","Dokumen","Nama berkas","Status"],[[UL.p.n,c.l,c.id?c.nm:"Belum ada",c.id?"Terunggah":"Belum ada"]])}
-  if(p==5){const c=UL.c5[0],exp=addy3(c.t);T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Berlaku Sampai (+3 Thn)","Status"],[[UL.k.n,c.l,c.id?c.nm:"Belum ada",fd(c.t),fd(exp),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":"Kedaluwarsa"]])}
+  if(p==5){const c=UL.c5[0],exp=addy3(c.t),hasKet=String(c.k||"").trim().length>0;T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Berlaku Sampai (+3 Thn)","Status","Keterangan"],[[UL.k.n,c.l,c.id?c.nm:"Belum ada",fd(c.t),fd(exp),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":hasKet?"Kedaluwarsa (ada ket.)":"Kedaluwarsa",c.k||""]])}
   if(p==6){const R=ROS[u]||[];cnt(R.filter(x=>x.c&&x.c.id).length+" dari "+R.length+" pegawai memiliki sertifikat");T(["No","Nama","Jabatan","Nama berkas","Tgl Terbit","Berlaku Sampai (+3 Thn)","Keterangan"],R.map((x,i)=>[i+1,x.n,x.j,x.c&&x.c.id?x.c.nm:"Belum ada",fd(x.c?.t),fd(addy3(x.c?.t)),x.k||""]))}
   if(p==7){
     T(["No","Nama Unit","Lokasi","Group","Jenis","Status"],d.p7.r.map((x,i)=>[i+1,"ULP "+UN[u],x.l||"",x.g||"",x.j||"",x.s||""]));
@@ -2227,6 +2310,7 @@ async function loadFromDrive(){
       unit=enforceUnitSelectionAccess(unit);
       if($("#unit"))$("#unit").value=String(unit);
       render();
+      setSyncBadge("Google Drive DB · Tersinkron");
       msg(hasData?"Database Google Drive berhasil dimuat.":"Database Google Drive kosong/baru, memakai data lokal.");
     }else{
       msg("Gagal memuat data dari Drive: "+(resp&&resp.error?resp.error:"Respons tidak valid"));
@@ -2324,7 +2408,7 @@ async function performLogout(reasonText = "", skipRemote = false){
     if(!skipRemote && syncTimer){
       clearTimeout(syncTimer);
       syncTimer = 0;
-      await flushServerSync();
+      await flushServerSync({silent:true});
     }
     const tok = AUTH && AUTH.token;
     if(!skipRemote && GAS_CFG.url && tok){
