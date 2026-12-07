@@ -110,8 +110,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
 .fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.fg label{font-size:13px;color:var(--mu);display:flex;flex-direction:column;gap:4px}
 
 /* Status Bar & Smooth Progress Bar */
-#msg{padding:10px 20px 0;font-size:13px;color:var(--mu);max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.badge-sync{font-size:12px;padding:4px 11px;border-radius:99px;background:var(--hd);color:var(--ac-dark);font-weight:700}
+#msg{padding:10px 20px 0;font-size:13px;color:var(--mu);max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:36px}
+.badge-sync{font-size:12px;padding:4px 11px;border-radius:99px;background:var(--hd);color:var(--ac-dark);font-weight:700;transition:background-color .2s ease,color .2s ease}
 :root[data-theme="dark"] .badge-sync{color:#6EE7B7}
 #hse-progress-box{display:none;max-width:1180px;margin:8px auto 0;padding:0 20px}
 #hse-progress-box.active{display:block}
@@ -884,8 +884,16 @@ function hideHseProgress(){
 }
 
 const chip=s=>`<span class="chip c${s}">${SL[s]}</span>`;
-const msg=t=>{
+const setSyncBadge=(txt,state="idle")=>{
+  const b=$("#sync-badge");if(!b)return;
+  b.textContent=txt;
+  if(state==="syncing"){b.style.background="var(--md)";b.style.color="var(--mdt)"}
+  else if(state==="error"){b.style.background="var(--no)";b.style.color="var(--nt)"}
+  else{b.style.background="var(--hd)";b.style.color=""}
+};
+const msg=(t,opts={})=>{
   const el=$("#msg-text");if(el)el.textContent=t;
+  if(opts.silent)return;
   const s=String(t||"");
   if(/^menyiapkan|^menyusun|^mengunggah|^mengompres|^menyimpan|^memuat|^mengimpor/i.test(s)){
     startHseCrawl(s,88);
@@ -1547,23 +1555,25 @@ function hydrateFullState(stObj,fromCache){
 }
 
 function hydrateFromLocalCache(){
-  let raw=null;
-  try{raw=localStorage.getItem(STATE_CACHE_KEY)}catch(e){}
-  if(!raw)return;
   try{
-    const obj=JSON.parse(raw);
-    const me=(AUTH&&AUTH.user&&AUTH.user.username)||"";
-    if(!obj.owner||!me||obj.owner===me){
-      hydrateFullState(obj,true);
-    }
+    const raw=localStorage.getItem(STATE_CACHE_KEY);
+    if(!raw)return;
+    const parsed=JSON.parse(raw);
+    const me=AUTH&&AUTH.user&&AUTH.user.username;
+    if(parsed&&parsed.owner&&me&&parsed.owner!==me)return;
+    hydrateFullState(parsed,true);
   }catch(e){}
 }
 
-async function flushServerSync(){
+async function flushServerSync(silent=false){
   if(!GAS_CFG.url||!AUTH||!AUTH.token)return true;
   const packData=serializeForServer();
   const hasUlChanges=Object.keys(packData.payload.UL||{}).length>0;
-  if(!packData.units.length&&!hasUlChanges)return true;
+  if(!packData.units.length&&!hasUlChanges){
+    setSyncBadge("Google Drive DB · Tersinkron","idle");
+    return true;
+  }
+  setSyncBadge("Menyinkronkan ke Drive...","syncing");
   try{
     const resp=await callGAS({action:"saveState",state:packData.payload});
     if(resp&&resp.ok){
@@ -1572,14 +1582,17 @@ async function flushServerSync(){
       });
       ULBASE=packData.ulSnap;
       persistLocal();
-      msg("Database Google Drive tersinkronisasi.");
+      setSyncBadge("Google Drive DB · Tersinkron","idle");
+      msg("Database Google Drive tersinkronisasi.",{silent});
       return true;
     }else if(resp&&resp.error){
-      msg("Gagal sinkronisasi ke Google Drive: "+resp.error);
+      setSyncBadge("Sinkronisasi Gagal","error");
+      msg("Gagal sinkronisasi ke Google Drive: "+resp.error,{silent});
     }
   }catch(e){
     if(String(e&&e.message)!=="UNAUTHORIZED"){
-      msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e));
+      setSyncBadge("Sinkronisasi Gagal","error");
+      msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e),{silent});
     }
   }
   return false;
@@ -1596,7 +1609,12 @@ function saveAllState(targetUnit=unit,isSharedUL=false){
   timer=setTimeout(()=>{
     timer=0;
     if(persistLocal()){
-      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (atur URL GAS di Koneksi & Logo untuk sinkronisasi Google Drive).");
+      if(GAS_CFG.url){
+        setSyncBadge("Menunggu sinkronisasi...","syncing");
+        msg("Perubahan tersimpan lokal, menyinkronkan ke Google Drive...",{silent:true});
+      }else{
+        msg("Tersimpan di browser (atur URL GAS di Koneksi & Logo untuk sinkronisasi Google Drive).",{silent:true});
+      }
     }
   },300);
 
@@ -1604,7 +1622,7 @@ function saveAllState(targetUnit=unit,isSharedUL=false){
     clearTimeout(syncTimer);
     syncTimer=setTimeout(()=>{
       syncTimer=0;
-      syncPromise=flushServerSync();
+      syncPromise=flushServerSync(true);
     },1200);
   }
 }
