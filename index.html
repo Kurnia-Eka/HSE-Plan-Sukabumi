@@ -98,12 +98,7 @@ tr:last-child td{border-bottom:none}
 th{background:var(--hd);font-weight:700;color:var(--ac-dark)}
 :root[data-theme="dark"] th{color:#A7F3D0}
 th.g{text-align:left}
-.in{width:100%;min-width:70px;padding:6px 8px;min-height:36px}
-.dc{display:flex;flex-direction:column;gap:4px;min-width:210px}
-.dc-row{display:flex;gap:4px}
-.dc .dc-row select{min-width:0;flex:1 1 0;padding:6px 2px}
-.dc .dc-row select:first-child{flex:0 0 56px}
-.dc .dc-row select:nth-child(2){flex:1.5 1 0}.nm{min-width:60px;width:76px}
+.in{width:100%;min-width:70px;padding:6px 8px;min-height:36px}.nm{min-width:60px;width:76px}
 .ph{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)}
 .fs{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.fr{width:150px;border:2px solid var(--ac);border-radius:8px;overflow:hidden;background:var(--cd)}.fr img{display:block;width:100%;height:105px;object-fit:cover}.fr span{display:flex;justify-content:space-between;align-items:center;background:var(--ac);color:#fff;font-size:12px;padding:2px 8px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:0 10px;min-height:36px;font-size:13px;background:var(--cd)}
@@ -145,31 +140,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
 .login-err.show{display:block}
 .ro-banner{background:var(--md);color:var(--mdt);border:1px solid var(--mdt);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .user-pill{font-size:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#ECFDF5;padding:5px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-weight:600}
-
-/* ===== Penyegaran tampilan v2.4 ===== */
-:root{--acb:#047857;--onb:#fff;--d0:#FCA5A5;--d1:#FCD34D;--d2:#34D399;--dt0:#7F1D1D;--dt1:#78350F;--dt2:#064E3B}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--acb:#10B981;--onb:#052E1F}}
-:root[data-theme="dark"]{--acb:#10B981;--onb:#052E1F}
-.p,.on{background:var(--acb);border-color:var(--acb);color:var(--onb)}
-.p:hover:not(:disabled){background:var(--acb);filter:brightness(1.08)}
-.filter-pill.active{background:var(--acb);border-color:var(--acb);color:var(--onb)}
-.top button.on{background:#fff;border-color:#fff;color:#064E3B}
-.card{border-radius:16px}
-.hero-ring{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
-.ring{flex:0 0 auto}
-.bar{height:6px;border-radius:9px;background:var(--hd);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px}
-.pt-card .mu{min-height:40px}
-.pdfm{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);align-items:center}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
-.mrow{display:flex;align-items:center;gap:18px;padding:16px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
-.mrow:last-child{border-bottom:0}
-.mname{min-width:190px}
-.dots{display:flex;gap:4px;flex:1 1 360px}
-.dots i{flex:1;min-width:14px;height:28px;border-radius:7px;font-style:normal;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.dot0{background:var(--d0);color:var(--dt0)}.dot1{background:var(--d1);color:var(--dt1)}.dot2{background:var(--d2);color:var(--dt2)}
-.mpct{display:flex;align-items:center;gap:10px;min-width:150px}.mpct .bar{flex:1;height:8px}
 </style>
 </head>
 <body>
@@ -179,7 +149,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
       <div class="logo-prev" id="login-logo-prev"></div>
       <div style="flex:1">
         <div style="font-size:17px;font-weight:800;line-height:1.2">Login HSE Plan Unit</div>
-        <div class="mu" style="font-size:12px">PT. PLN Services · Unit Layanan Sukabumi (v2.4)</div>
+        <div class="mu" style="font-size:12px">PT. PLN Services · Unit Layanan Sukabumi (v2)</div>
       </div>
       <div class="logo-prev" id="login-k3-prev" style="width:44px;height:44px"></div>
     </div>
@@ -327,7 +297,7 @@ const FLD={
 };
 
 const FL={};for(const i in FLD)FL[i]=JSON.parse(JSON.stringify(FLD[i]));
-const ROS={};for(const i in RS)ROS[i]=RS[i].map(([n,j])=>({n,j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""},k:""}));
+const ROS={};for(const i in RS)ROS[i]=RS[i].map(([n,j])=>({n,j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}}));
 const $=s=>document.querySelector(s),n=v=>+v||0;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const poinFolderName=p=>`${p}. ${PT[p]}`;
@@ -613,23 +583,15 @@ async function callGAS(payload,includeToken=true){
   if(includeToken&&AUTH&&AUTH.token){
     bodyObj.token=AUTH.token;
   }
-  const ctl=new AbortController(),tmo=setTimeout(()=>ctl.abort(),120000);
-  let res;
-  try{
-    res=await fetch(GAS_CFG.url,{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify(bodyObj),
-      signal:ctl.signal
-    });
-  }catch(e){
-    if(e&&e.name==="AbortError")throw new Error("Server tidak merespons (batas waktu 2 menit).");
-    throw e;
-  }finally{clearTimeout(tmo)}
+  const res=await fetch(GAS_CFG.url,{
+    method:"POST",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(bodyObj)
+  });
   if(!res.ok)throw new Error("HTTP "+res.status);
   const json=await res.json();
   if(json&&json.ok===false&&json.code==="UNAUTHORIZED"&&includeToken){
-    await performLogout(json.error||"Sesi telah berakhir. Silakan login kembali.",true);
+    await performLogout(json.error||"Sesi telah berakhir. Silakan login kembali.");
     throw new Error("UNAUTHORIZED");
   }
   return json;
@@ -637,8 +599,7 @@ async function callGAS(payload,includeToken=true){
 
 async function uploadAssetToDrive(fileOrBlob,filename,mimeType,meta={}){
   const targetUnit=meta.unit!=null?meta.unit:unit;
-  const isSharedUL=Boolean(meta.isSharedUL);
-  if(!isSharedUL&&!canEditUnit(targetUnit)){
+  if(!canEditUnit(targetUnit)){
     throw new Error("Akses ditolak: Anda tidak berhak mengunggah berkas untuk ULP "+UN[targetUnit]+".");
   }
   const b64str=await blobToB64(fileOrBlob);
@@ -654,7 +615,6 @@ async function uploadAssetToDrive(fileOrBlob,filename,mimeType,meta={}){
       unitName:"ULP "+UN[targetUnit],
       bulan:meta.bulan||$("#bln").value,
       poin:meta.poin||pt,
-      isSharedUL,
       isComplete:Boolean(meta.isComplete)
     });
     if(resp && resp.ok === false){
@@ -678,38 +638,28 @@ const d0=new Date();$("#bln").value=d0.getFullYear()+"-"+String(d0.getMonth()+1)
 $("#unit").innerHTML=UN.map((u,i)=>`<option value="${i}"${i==unit?" selected":""}>ULP ${u}</option>`).join("");
 const key=(u=unit)=>$("#bln").value+"_"+u;
 
-const todayISO=()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
-let TD=todayISO();
-const PL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+const PL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],TD=new Date().toISOString().slice(0,10);
 const TUJ=["","Disimpan di gudang unit","Diserahkan ke pihak pengelola limbah","Dijual atau diserahkan sebagai besi tua/scrap","Lainnya"],TH=["Persiapan","Mobilisasi","Pelaksanaan / dokumentasi","Evaluasi / pelaporan"],JAB=["Petugas","Pengatur","Administrasi"];
 const DL=[["Sisa potongan kabel","kg"],["KWH rusak","pcs"],["MCB rusak","pcs"]],DA=[["Tang Kombinasi","Untuk memuntir, menyambung, dan mengupas kabel"],["Obeng Min Plus","Untuk mengencangkan atau mengendurkan sekrup"],["Tespen","Untuk mendeteksi ada atau tidaknya tegangan/arus listrik"],["Tang Potong","Untuk memotong kabel listrik"],["Toolkit Set","Wadah penyimpanan sekaligus penyedia berbagai kunci-kunci"]];
 
 /* Poin 12: Permanent per unit across months */
 const PERM_P12={};
 function getPermP12(u){
-  const R=ROS[u]||[];
-  if(!PERM_P12[u])PERM_P12[u]=[];
-  const L=PERM_P12[u];
-  const names=new Set(R.map(q=>q.n).filter(Boolean));
-  /* Buang baris otomatis yang kosong dan namanya sudah tidak ada di daftar personil (sisa ketikan/rotasi).
-     Baris yang sudah berisi berkas/tanggal tidak pernah dibuang otomatis. */
-  for(let i=L.length-1;i>=0;i--){
-    const x=L[i];
-    if(!x.m&&x.n&&!names.has(x.n)&&!x.f&&!x.d)L.splice(i,1);
+  if(!PERM_P12[u]){
+    PERM_P12[u]=(ROS[u]||[]).map(q=>({n:q.n,j:q.j,d:"",f:"",nm:"",mime:""}));
   }
+  const R=ROS[u]||[];
   R.forEach(q=>{
-    if(!q.n)return;
-    const row=L.find(x=>x.n===q.n);
-    if(row){row.j=q.j}
-    else L.push({n:q.n,j:q.j,d:"",f:"",nm:"",mime:""});
+    if(q.n&&!PERM_P12[u].some(x=>x.n===q.n)){
+      PERM_P12[u].push({n:q.n,j:q.j,d:"",f:"",nm:"",mime:""});
+    }
   });
-  L.forEach(x=>{
+  PERM_P12[u].forEach(x=>{
     if(x.nm===undefined)x.nm="";
     if(x.mime===undefined)x.mime="";
   });
-  return L;
+  return PERM_P12[u];
 }
-const isStaleP12=x=>!x.m&&x.n&&!(ROS[unit]||[]).some(q=>q.n===x.n);
 
 function blank(){
   return{
@@ -747,9 +697,8 @@ const doc=(u=unit)=>{
 };
 
 const fd=d=>d?d.split("-").reverse().join("/"):"-";
-const shiftDate=(d,mo)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return"";let y=+m[1],mm=+m[2]-1+mo,dd=+m[3];y+=Math.floor(mm/12);mm=((mm%12)+12)%12;const last=new Date(y,mm+1,0).getDate();dd=Math.min(dd,last);return y+"-"+String(mm+1).padStart(2,"0")+"-"+String(dd).padStart(2,"0")};
-const addm=d=>shiftDate(d,6);
-const addy3=d=>shiftDate(d,36);
+const addm=d=>{if(!d)return"";const t=new Date(d+"T00:00:00");if(isNaN(t))return"";t.setMonth(t.getMonth()+6);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
+const addy3=d=>{if(!d)return"";const t=new Date(d+"T00:00:00");if(isNaN(t))return"";t.setFullYear(t.getFullYear()+3);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")};
 
 /* Permanent Structures for Poin 1, 2, 3, 4, 5, 6 */
 const UL0=()=>({
@@ -757,14 +706,9 @@ const UL0=()=>({
   k:{n:"A'in Syamsudin",t:"",f:""},
   p:{n:"Kurnia Eka Munggaran",t:"",f:""},
   c4:[{l:"Sertifikat Pengawas K3",id:"",nm:"",sz:0,d:""}],
-  c5:[{l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:"",k:""}]
+  c5:[{l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:""}]
 });
 let UL=UL0();
-let ULBASE=JSON.parse(JSON.stringify(UL));
-const DIRTY=new Map();
-const markDirty=u=>{DIRTY.set(+u,(DIRTY.get(+u)||0)+1)};
-let logoutBusy=false,syncPromise=Promise.resolve(true);
-const LOGOUT_MSG_KEY="hse_plan_logout_msg";
 const PERM={},blankPerm=()=>({p2:[],p3:[1,2,3,4,5,6,7,8].map(i=>({t:"Dokumen "+i,id:"",nm:"",sz:0,d:""}))}),PM=u=>PERM[u]||(PERM[u]=blankPerm());
 
 /* ================= STATUS VALIDATION (0 = Belum diisi, 1 = Sebagian, 2 = Lengkap) ================= */
@@ -799,18 +743,11 @@ function st2(d,p){
     const c=UL.c5[0];
     if(!c||!c.id)return 0;
     const exp=addy3(c.t);
-    const hasKet=String(c.k||"").trim().length>0;
-    return c.t&&(exp>=TD||hasKet)?2:1;
+    return c.t&&exp>=TD?2:1;
   }
   if(p==6){
-    if(!R.some(x=>(x.c&&x.c.id)||String(x.k||"").trim()))return 0;
-    return R.length&&R.every(x=>{
-      const hasKet=String(x.k||"").trim().length>0;
-      if(x.c&&x.c.id){
-        return Boolean(x.c.t)&&(addy3(x.c.t)>=TD||hasKet);
-      }
-      return hasKet;
-    })?2:1;
+    if(!R.some(x=>(x.c&&x.c.id)||x.k))return 0;
+    return R.length&&R.every(x=>(x.c&&x.c.id&&x.c.t&&addy3(x.c.t)>=TD)||(!x.c?.id&&x.k))?2:1;
   }
   if(p==10){
     const r=d.p10.r;
@@ -891,9 +828,8 @@ function hideHseProgress(){
 }
 
 const chip=s=>`<span class="chip c${s}">${SL[s]}</span>`;
-const msg=(t,silent=false)=>{
+const msg=t=>{
   const el=$("#msg-text");if(el)el.textContent=t;
-  if(silent)return;
   const s=String(t||"");
   if(/^menyiapkan|^menyusun|^mengunggah|^mengompres|^menyimpan|^memuat|^mengimpor/i.test(s)){
     startHseCrawl(s,88);
@@ -914,104 +850,6 @@ const ref=p=>{
   for(let i=s;i<a.length-1;i++)o=o[a[i]];
   return[o,a[a.length-1]];
 };
-const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-/* Input tanggal kombinasi: dropdown Tanggal/Bulan/Tahun + input ketik manual cepat DD/MM/YYYY (tanda "/" otomatis). Nilai tersimpan sebagai YYYY-MM-DD pada data-k yang sama. */
-function dateCombo(k,v,label){
-  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");
-  const Y=m?+m[1]:0,M=m?+m[2]:0,D=m?+m[3]:0,cy=new Date().getFullYear();
-  const disp=m?`${m[3]}/${m[2]}/${m[1]}`:"";
-  let y0=cy-10,y1=cy+10;
-  if(Y&&Y<y0)y0=Y;
-  if(Y&&Y>y1)y1=Y;
-  const o=(val,txt,on)=>`<option value="${val}"${on?" selected":""}>${txt}</option>`;
-  let dO=o("","Tgl",!D),mO=o("","Bulan",!M),yO=o("","Tahun",!Y);
-  for(let i=1;i<=31;i++)dO+=o(i,i,i===D);
-  for(let i=0;i<12;i++)mO+=o(i+1,BULAN[i],i+1===M);
-  for(let i=y0;i<=y1;i++)yO+=o(i,i,i===Y);
-  return`<div class="dc"><div class="dc-row"><select aria-label="${esc(label)} - tanggal" data-dc-part="d">${dO}</select><select aria-label="${esc(label)} - bulan" data-dc-part="m">${mO}</select><select aria-label="${esc(label)} - tahun" data-dc-part="y">${yO}</select></div><input class="in" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY (contoh: 11/12/2026)" aria-label="${esc(label)} (DD/MM/YYYY)" data-dc-text="1" value="${esc(disp)}"><input type="hidden" data-k="${k}" value="${esc(v)}"></div>`;
-}
-function syncDateComboUI(box,iso){
-  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");
-  const d=box.querySelector('[data-dc-part="d"]'),mo=box.querySelector('[data-dc-part="m"]'),y=box.querySelector('[data-dc-part="y"]'),txt=box.querySelector('[data-dc-text]');
-  if(m){
-    const yy=+m[1],mm=+m[2],dd=+m[3];
-    if(y&&![...y.options].some(op=>+op.value===yy)){
-      const opt=document.createElement("option");
-      opt.value=String(yy);opt.textContent=String(yy);
-      y.appendChild(opt);
-    }
-    if(d)d.value=String(dd);
-    if(mo)mo.value=String(mm);
-    if(y)y.value=String(yy);
-    if(txt&&document.activeElement!==txt)txt.value=`${m[3]}/${m[2]}/${m[1]}`;
-  }else{
-    if(d)d.value="";
-    if(mo)mo.value="";
-    if(y)y.value="";
-    if(txt&&document.activeElement!==txt)txt.value="";
-  }
-}
-function handleDateCombo(t){
-  if(!canEditUnit(unit))return;
-  const box=t.closest(".dc");if(!box)return;
-  const d=box.querySelector('[data-dc-part="d"]'),mo=box.querySelector('[data-dc-part="m"]'),y=box.querySelector('[data-dc-part="y"]'),txt=box.querySelector('[data-dc-text]'),x=box.querySelector('input[type="hidden"][data-k]');
-  let iso="";
-  if(d.value&&mo.value&&y.value){
-    const last=new Date(+y.value,+mo.value,0).getDate(),dd=Math.min(+d.value,last);
-    d.value=String(dd);
-    iso=y.value+"-"+String(mo.value).padStart(2,"0")+"-"+String(dd).padStart(2,"0");
-    if(txt)txt.value=`${String(dd).padStart(2,"0")}/${String(mo.value).padStart(2,"0")}/${y.value}`;
-  }else if(d.value||mo.value||y.value){
-    return; /* menunggu ketiga pilihan terisi */
-  }else if(txt){
-    txt.value="";
-  }
-  if(x.value===iso)return;
-  x.value=iso;
-  x.dispatchEvent(new Event("input",{bubbles:true}));
-  if(tab=="form"&&pt>=4)render();
-}
-function handleDateTextInput(t,isBlur=false){
-  if(!canEditUnit(unit))return;
-  const box=t.closest(".dc");if(!box)return;
-  const x=box.querySelector('input[type="hidden"][data-k]');
-  const digits=String(t.value||"").replace(/\D/g,"").slice(0,8);
-  let formatted="";
-  if(digits.length<=2){
-    formatted=digits;
-  }else if(digits.length<=4){
-    formatted=digits.slice(0,2)+"/"+digits.slice(2);
-  }else{
-    formatted=digits.slice(0,2)+"/"+digits.slice(2,4)+"/"+digits.slice(4);
-  }
-  if(t.value!==formatted)t.value=formatted;
-
-  if(digits.length===8){
-    const dd=+digits.slice(0,2),mm=+digits.slice(2,4),yy=+digits.slice(4,8);
-    if(mm>=1&&mm<=12&&yy>=1900&&yy<=2100){
-      const last=new Date(yy,mm,0).getDate();
-      const validDay=Math.max(1,Math.min(dd,last));
-      const iso=`${yy}-${String(mm).padStart(2,"0")}-${String(validDay).padStart(2,"0")}`;
-      const normDisp=`${String(validDay).padStart(2,"0")}/${String(mm).padStart(2,"0")}/${yy}`;
-      if(t.value!==normDisp)t.value=normDisp;
-      syncDateComboUI(box,iso);
-      if(x.value!==iso){
-        x.value=iso;
-        x.dispatchEvent(new Event("input",{bubbles:true}));
-        if(isBlur&&tab=="form"&&pt>=4)render();
-      }
-    }
-  }else if(digits.length===0){
-    syncDateComboUI(box,"");
-    if(x.value!==""){
-      x.value="";
-      x.dispatchEvent(new Event("input",{bubbles:true}));
-      if(isBlur&&tab=="form"&&pt>=4)render();
-    }
-  }else if(isBlur&&tab=="form"&&pt>=4&&x.value){
-    render();
-  }
-}
 const inp=(p,v,l,t="text",c="in")=>`<input class="${c}" type="${t}" aria-label="${l}" data-k="${p}" value="${esc(v)}">`;
 const sel=(p,v,o,l)=>`<select class="in" aria-label="${l}" data-k="${p}">${o.map(x=>`<option value="${esc(x)}"${x==v?" selected":""}>${esc(x||"Pilih")}</option>`).join("")}</select>`;
 const upl=(p,m)=>`<label class="btn p" style="display:inline-flex;align-items:center;padding:0 12px;min-height:38px;border-radius:8px;cursor:pointer;font-size:13px">Unggah foto<input type="file" accept="image/*"${m?" multiple":""} data-up="${p}" style="display:none"></label>`;
@@ -1044,7 +882,7 @@ function grid(path,add){
     if(t=="pol")return`<td>${sel(p,x[c[1]],[""].concat(polOpts),c[0])}</td>`;
     if(t=="pol_edit")return`<td><input class="in" type="text" list="dl-pol" aria-label="${c[0]}" data-k="${p}" value="${esc(x[c[1]])}" placeholder="Ketik / pilih No. Pol"></td>`;
     if(t=="bs")return`<td>${fd(addm(x.d))}</td>`;
-    if(t=="stt")return`<td>${stt(x)}${path=="H"&&isStaleP12(x)?' <span class="chip c1">Tidak ada di daftar personil</span>':""}</td>`;
+    if(t=="stt")return`<td>${stt(x)}</td>`;
     if(t=="photo"){
       const val=x[c[1]];
       if(!val)return`<td>${path=="H"?uplDoc(p,0):upl(p,0)}</td>`;
@@ -1054,7 +892,6 @@ function grid(path,add){
       return`<td><img class="ph" data-blob="${esc(val)}" alt="Foto"> <button data-clr="${p}">Ganti</button></td>`;
     }
     if(t=="photos")return`<td>${fotos(p,x[c[1]])}</td>`;
-    if(t=="date")return`<td>${dateCombo(p,x[c[1]],c[0])}</td>`;
     return`<td>${inp(p,x[c[1]],c[0],t=="t"?"text":t)}</td>`;
   }).join("")+`<td><button data-del="${path}.${i}">Hapus</button>${path=="p13.k"?`<select class="in" data-mv="${i}" aria-label="Pindahkan ke unit lain" style="margin-top:6px"><option value="">Pindahkan ke...</option>${UN.map((u,j)=>j==unit||!canEditUnit(j)?"":`<option value="${j}">ULP ${u}</option>`).join("")}</select>`:""}</td></tr>`).join("")+`</table></div><datalist id="dl-pol">${polOpts.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><div style="margin-top:10px"><button data-add="${path}">${add}</button></div>`;
 }
@@ -1078,10 +915,9 @@ function head(){
     <div class="row">
       ${[2,3,4,5,6].includes(pt)?`<button data-zip="${pt}">Unduh semua file (ZIP)</button>`:""}
       ${writable?`<button class="sec" data-save-drive="${pt}" title="Simpan laporan PDF & lampiran asli ke folder Google Drive Unit/Bulan/Poin (hanya aktif jika status Lengkap)">Simpan ke Folder Drive</button>`:""}
-      <button data-pdfsize="${pt}" title="Hitung ukuran PDF poin ini (maksimal 2 MB)">Cek ukuran PDF</button>
       <button class="p" data-pdf="${pt}">Unduh PDF poin ${pt}</button>
     </div>
-  </div><div id="pdfm" aria-live="polite"></div>`+(!writable?`<div class="ro-banner"><span><b>Mode Pantau (Baca Saja):</b> Akun Anda tidak memiliki hak administrator untuk mengubah atau mengunggah data ULP ${UN[unit]}.</span></div>`:"");
+  </div>`+(!writable?`<div class="ro-banner"><span><b>Mode Pantau (Baca Saja):</b> Akun Anda tidak memiliki hak administrator untuk mengubah atau mengunggah data ULP ${UN[unit]}.</span></div>`:"");
 }
 const add=(p,l)=>`<div style="margin-top:10px"><button data-add="${p}">${l}</button></div>`;
 
@@ -1113,22 +949,19 @@ function f4(){
 }
 
 function f5(){
-  const c=UL.c5[0]||(UL.c5[0]={l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:"",k:""});
+  const c=UL.c5[0]||(UL.c5[0]={l:"Sertifikat Pengawas Teknik",id:"",nm:"",sz:0,d:"",t:""});
   const exp=addy3(c.t);
-  const hasKet=String(c.k||"").trim().length>0;
-  const stCell=!c.id?'<span class="chip c0">Belum ada berkas</span>':!c.t?'<span class="chip c1">Isi tanggal terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':hasKet?'<span class="chip c2">Kedaluwarsa (ada ket.)</span>':'<span class="chip c0">Kedaluwarsa</span>';
-  return head()+cd("Sertifikat Pengawas Teknik: "+esc(UL.k.n),`<div class="mu" style="margin-bottom:8px">Unggah sertifikat dan isi <b>Tanggal terbit sertifikat</b>. Masa berlaku terhitung otomatis <b>3 tahun</b> dari tanggal terbit. Jika masa berlaku kedaluwarsa, status tetap dihitung <b>Lengkap</b> apabila dilengkapi dengan <b>Keterangan</b>.</div><div class="tw"><table><tr><th>Nama Pengawas Teknik</th><th>Berkas Sertifikat</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Tahun)</th><th>Status</th><th>Keterangan</th></tr><tr><td>${esc(UL.k.n)}</td><td>${c.id?esc(c.nm)+" · "+szf(c.sz)+" "+lnk(c)+" "+upf("L.c5.0","Ganti")+` <button data-clrf="L.c5.0">Hapus</button>`:upf("L.c5.0","Unggah Sertifikat (PDF)")}</td><td>${dateCombo("L.c5.0.t",c.t,"Tanggal Terbit")}</td><td><b>${fd(exp)}</b></td><td>${stCell}</td><td>${inp("L.c5.0.k",c.k||"","Keterangan")}</td></tr></table></div>`);
+  return head()+cd("Sertifikat Pengawas Teknik: "+esc(UL.k.n),`<div class="mu" style="margin-bottom:8px">Unggah sertifikat dan isi <b>Tanggal terbit sertifikat</b>. Masa berlaku terhitung otomatis <b>3 tahun</b> dari tanggal terbit, dan otomatis tampil setiap bulan kecuali ada pembaruan.</div><div class="tw"><table><tr><th>Nama Pengawas Teknik</th><th>Berkas Sertifikat</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Tahun)</th><th>Status</th></tr><tr><td>${esc(UL.k.n)}</td><td>${c.id?esc(c.nm)+" · "+szf(c.sz)+" "+lnk(c)+" "+upf("L.c5.0","Ganti")+` <button data-clrf="L.c5.0">Hapus</button>`:upf("L.c5.0","Unggah Sertifikat (PDF)")}</td><td>${inp("L.c5.0.t",c.t,"Tanggal Terbit","date")}</td><td><b>${fd(exp)}</b></td><td>${!c.id?'<span class="chip c0">Belum ada berkas</span>':!c.t?'<span class="chip c1">Isi tanggal terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':'<span class="chip c0">Kedaluwarsa</span>'}</td></tr></table></div>`);
 }
 
 function f6(){
   const R=ROS[unit]||[];
   R.forEach(x=>{if(!x.c)x.c={id:"",nm:"",sz:0,d:"",t:""}});
   const k=R.filter(x=>x.c.id).length;
-  return head()+cd("Sertifikat kompetensi pelaksana pekerjaan",`<div class="mu">Unggah sertifikat PDF (maks. 2 MB) dan isi <b>Tanggal terbit sertifikat</b>; masa berlaku otomatis terhitung <b>3 tahun</b> dari tanggal terbit. Apabila masa berlaku sertifikat kedaluwarsa, status tetap dinilai <b>Lengkap</b> jika dilengkapi dengan <b>Keterangan</b>.</div><div style="font-weight:600;margin:6px 0">${k} dari ${R.length} pegawai memiliki sertifikat</div><div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>File Sertifikat (PDF)</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Thn)</th><th>Status</th><th>Keterangan</th></tr>`+R.map((x,i)=>{
+  return head()+cd("Sertifikat kompetensi pelaksana pekerjaan",`<div class="mu">Unggah sertifikat PDF (maks. 2 MB) dan isi <b>Tanggal terbit sertifikat</b>; masa berlaku otomatis terhitung <b>3 tahun</b> dari tanggal terbit. Otomatis tampil setiap bulan kecuali ada pergantian personil atau pembaruan sertifikat.</div><div style="font-weight:600;margin:6px 0">${k} dari ${R.length} pegawai memiliki sertifikat</div><div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>File Sertifikat (PDF)</th><th>Tanggal Terbit</th><th>Berlaku Sampai (+3 Thn)</th><th>Status</th><th>Keterangan</th></tr>`+R.map((x,i)=>{
     const exp=addy3(x.c.t);
-    const hasKet=String(x.k||"").trim().length>0;
-    const stCell=!x.c.id?(hasKet?'<span class="chip c2">Tanpa sertifikat (ada ket.)</span>':'<span class="chip c0">Belum ada</span>'):!x.c.t?'<span class="chip c1">Isi tgl terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':hasKet?'<span class="chip c2">Kedaluwarsa (ada ket.)</span>':'<span class="chip c0">Kedaluwarsa</span>';
-    return`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.j)}</td><td>${x.c.id?esc(x.c.nm)+" · "+szf(x.c.sz)+" "+lnk(x.c)+" "+upf(`R.${i}.c`,"Ganti")+` <button data-clrf="R.${i}.c">Hapus</button>`:upf(`R.${i}.c`,"Unggah PDF")}</td><td>${dateCombo(`R.${i}.c.t`,x.c.t,"Tanggal Terbit")}</td><td><b>${fd(exp)}</b></td><td>${stCell}</td><td>${inp(`R.${i}.k`,x.k,"Keterangan")}</td></tr>`;
+    const stCell=!x.c.id?(x.k?'<span class="chip c1">Tanpa sertifikat (ada ket.)</span>':'<span class="chip c0">Belum ada</span>'):!x.c.t?'<span class="chip c1">Isi tgl terbit</span>':exp>=TD?'<span class="chip c2">Berlaku</span>':'<span class="chip c0">Kedaluwarsa</span>';
+    return`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.j)}</td><td>${x.c.id?esc(x.c.nm)+" · "+szf(x.c.sz)+" "+lnk(x.c)+" "+upf(`R.${i}.c`,"Ganti")+` <button data-clrf="R.${i}.c">Hapus</button>`:upf(`R.${i}.c`,"Unggah PDF")}</td><td>${inp(`R.${i}.c.t`,x.c.t,"Tanggal Terbit","date")}</td><td><b>${fd(exp)}</b></td><td>${stCell}</td><td>${inp(`R.${i}.k`,x.k,"Keterangan")}</td></tr>`;
   }).join("")+`</table></div>`);
 }
 
@@ -1199,7 +1032,7 @@ function f11(){
 
 function f12(){
   getPermP12(unit);
-  return head()+cd("Surat keterangan sehat (otomatis terisi setiap bulan)",`<div class="mu" style="margin-bottom:8px">Data pemeriksaan kesehatan tersimpan permanen per unit dan otomatis tampil setiap bulan kecuali ada pembaruan surat sehat atau penambahan personil. Anda dapat mengunggah <b>foto (JPG/PNG)</b> maupun <b>PDF (maks. 2 MB)</b>. Masa berlaku otomatis terhitung 6 bulan dari tanggal surat. Baris yang namanya sudah tidak ada di daftar personil (misalnya karena rotasi) diberi tanda dan dapat dihapus.</div>`+grid("H","Tambah pegawai"));
+  return head()+cd("Surat keterangan sehat (otomatis terisi setiap bulan)",`<div class="mu" style="margin-bottom:8px">Data pemeriksaan kesehatan tersimpan permanen per unit dan otomatis tampil setiap bulan kecuali ada pembaruan surat sehat atau penambahan personil. Anda dapat mengunggah <b>foto (JPG/PNG)</b> maupun <b>PDF (maks. 2 MB)</b>. Masa berlaku otomatis terhitung 6 bulan dari tanggal surat.</div>`+grid("H","Tambah pegawai"));
 }
 
 function f13(){
@@ -1221,7 +1054,7 @@ function f14(){
 }
 function f15(){
   const d=doc();sync15(d,unit);const R=d.p15.r;
-  return head()+cd("House keeping, tools dan material",`<div class="mu" style="margin-bottom:8px">Baris kendaraan dibuat otomatis dari daftar poin 13 dan wajib punya foto. Jika kondisi Perlu perbaikan, isi keterangan.</div><div class="tw"><table><tr><th>No</th><th>Jenis objek</th><th>Identitas</th><th>Tanggal kegiatan</th><th>Kondisi</th><th>Keterangan</th><th>Foto</th><th></th></tr>`+R.map((x,i)=>`<tr><td>${i+1}</td><td>${x.a?"Kendaraan":sel(`p15.r.${i}.t`,x.t,["Ruangan kerja","Gudang","Area lain"],"Jenis objek")}</td><td>${x.a?esc(vl(x.p)):inp(`p15.r.${i}.i`,x.i,"Identitas")}</td><td>${dateCombo(`p15.r.${i}.d`,x.d,"Tanggal")}</td><td>${sel(`p15.r.${i}.k`,x.k,["Baik","Perlu perbaikan"],"Kondisi")}</td><td>${inp(`p15.r.${i}.n`,x.n,"Keterangan")}</td><td>${fotos(`p15.r.${i}.f`,x.f)}</td><td>${x.a?"":`<button data-del="p15.r.${i}">Hapus</button>`}</td></tr>`).join("")+`</table></div><div style="margin-top:10px"><button data-add="p15.r">Tambah ruangan atau gudang</button></div>`);
+  return head()+cd("House keeping, tools dan material",`<div class="mu" style="margin-bottom:8px">Baris kendaraan dibuat otomatis dari daftar poin 13 dan wajib punya foto. Jika kondisi Perlu perbaikan, isi keterangan.</div><div class="tw"><table><tr><th>No</th><th>Jenis objek</th><th>Identitas</th><th>Tanggal kegiatan</th><th>Kondisi</th><th>Keterangan</th><th>Foto</th><th></th></tr>`+R.map((x,i)=>`<tr><td>${i+1}</td><td>${x.a?"Kendaraan":sel(`p15.r.${i}.t`,x.t,["Ruangan kerja","Gudang","Area lain"],"Jenis objek")}</td><td>${x.a?esc(vl(x.p)):inp(`p15.r.${i}.i`,x.i,"Identitas")}</td><td>${inp(`p15.r.${i}.d`,x.d,"Tanggal","date")}</td><td>${sel(`p15.r.${i}.k`,x.k,["Baik","Perlu perbaikan"],"Kondisi")}</td><td>${inp(`p15.r.${i}.n`,x.n,"Keterangan")}</td><td>${fotos(`p15.r.${i}.f`,x.f)}</td><td>${x.a?"":`<button data-del="p15.r.${i}">Hapus</button>`}</td></tr>`).join("")+`</table></div><div style="margin-top:10px"><button data-add="p15.r">Tambah ruangan atau gudang</button></div>`);
 }
 function f16(){
   const d=doc();sync16(d,unit);const R=d.p16.r;
@@ -1268,9 +1101,8 @@ function home(){
   const emptyLabel=homeFilter==="empty"?"Belum diisi":homeFilter==="partial"?"Sebagian":"Lengkap";
 
   return`<section class="card hero-modern">
-    <div class="hero-ring">
-      <svg class="ring" width="124" height="124" viewBox="0 0 110 110" role="img" aria-label="${done} dari 16 poin lengkap"><circle cx="55" cy="55" r="44" fill="none" stroke-width="12" style="stroke:var(--hd)"/><circle cx="55" cy="55" r="44" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(pct*2.7646).toFixed(1)} 276.5" transform="rotate(-90 55 55)" style="stroke:${barCol}"/><text x="55" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${pct}%</text></svg>
-      <div style="flex:1 1 260px">
+    <div class="row sb" style="align-items:flex-start">
+      <div>
         <div class="mu">Ringkasan HSE Plan · <b>PT. PLN Services</b> · Struktur Folder: <code>${esc(GAS_CFG.rootFolder||"HSE_Plan_Unit_DB_2")} / ULP ${UN[unit]} / ${blnVal} / [No. Nama Poin]</code></div>
         <h1 class="tabular-num" style="margin-top:4px">ULP ${UN[unit]} · ${blnVal}</h1>
         <div class="mu" style="margin-top:2px">${RG[unit]} regu · <b class="tabular-num">${done} dari 16 poin</b> berstatus Lengkap</div>
@@ -1303,6 +1135,16 @@ function home(){
       </div>
     </div>
 
+    <div class="comp-box">
+      <div class="row sb" style="font-size:13px;font-weight:700">
+        <span class="tabular-num">Kelengkapan Poin: ${done}/16 poin</span>
+        <span class="tabular-num" style="color:${barCol};font-size:14px">${pct}%</span>
+      </div>
+      <div class="comp-track">
+        <div class="comp-fill" style="width:${pct}%;background:${barCol}"></div>
+      </div>
+    </div>
+
     <div class="row sb" style="border-top:1px solid var(--bd);padding-top:12px">
       <div style="font-weight:700;font-size:14px">Daftar 16 Poin HSE Plan</div>
       <div class="filter-bar" role="group" aria-label="Filter Status Poin HSE Plan">
@@ -1324,7 +1166,6 @@ function home(){
         ${chip(sVal)}
       </div>
       <div class="mu">${descMap[p]}</div>
-      <div class="bar" aria-hidden="true" style="margin-top:8px"><i style="width:${sVal===2?100:sVal===1?50:0}%;background:${sVal===2?"var(--ac)":"#D97706"}"></i></div>
     </div>
     <div class="row" style="border-top:1px solid var(--bd);padding-top:10px">
       <button class="p" data-open="${p}">${writable?"Buka form":"Lihat form"}</button>
@@ -1337,18 +1178,15 @@ function home(){
 }
 
 function mon(){
-  const rows=UN.map((u,i)=>{
+  return`<h1>Monitoring Semua Unit · PT. PLN Services · ${$("#bln").value}</h1>
+  <section class="card"><div class="tw"><table style="min-width:1260px"><tr><th>Unit</th><th>Regu</th><th>Kelengkapan</th>${PL.map(p=>`<th>Poin ${p}</th>`).join("")}</tr>`+UN.map((u,i)=>{
     const du=doc(i);sync15(du,i);sync16(du,i);
-    const sts=PL.map(p=>st(du,p));
-    const cnt=sts.filter(x=>x==2).length;
+    const cnt=PL.filter(p=>st(du,p)==2).length;
     const pct=Math.round((cnt/16)*100);
     const barCol=pct>=100?"var(--ac)":pct>=50?"#D97706":"#DC2626";
     const tag=canEditUnit(i)?` <span class="chip c2">Admin Unit</span>`:` <span class="chip c1">Pantau</span>`;
-    return`<div class="mrow"><div class="mname"><b>ULP ${u}</b>${tag}<div class="mu">${RG[i]} regu · ${cnt} dari 16 poin</div></div><div class="dots" role="img" aria-label="Status 16 poin ULP ${u}: ${cnt} lengkap">${sts.map((x,k)=>`<i class="dot${x}" title="Poin ${k+1} ${PT[k+1]}: ${SL[x]}">${k+1}</i>`).join("")}</div><div class="mpct"><div class="bar"><i style="width:${pct}%;background:${barCol}"></i></div><b class="tabular-num">${pct}%</b></div></div>`;
-  }).join("");
-  return`<h1>Monitoring Semua Unit · PT. PLN Services · ${$("#bln").value}</h1>
-  <div class="legend">Satu garis = 16 poin, urut dari poin 1 sampai 16. <span><i style="background:var(--d2)"></i>Lengkap</span><span><i style="background:var(--d1)"></i>Sebagian</span><span><i style="background:var(--d0)"></i>Belum diisi</span></div>
-  <section class="card" style="padding-top:4px;padding-bottom:4px">${rows}</section>
+    return`<tr><td><b>ULP ${u}</b>${tag}</td><td>${RG[i]}</td><td class="mon-comp-cell"><div class="mon-comp-top"><b>${cnt}/16</b><span style="font-weight:700;color:${barCol}">${pct}%</span></div><div class="mon-comp-track"><div class="comp-fill" style="width:${pct}%;background:${barCol}"></div></div></td>`+PL.map(p=>`<td>${chip(st(du,p))}</td>`).join("")+`</tr>`;
+  }).join("")+`</table></div></section>
   <section class="card row">
     <b>Unduh PDF per poin</b>
     <select id="mp">${PL.map(p=>`<option value="${p}">${p}. ${PT[p]}</option>`).join("")}</select>
@@ -1383,7 +1221,6 @@ function applyReadonlyDomLock(){
 }
 
 function render(){
-  TD=todayISO();
   $("#t1").className=tab=="mon"?"":"on";
   $("#t2").className=tab=="mon"?"on":"";
   const d=doc();
@@ -1520,16 +1357,6 @@ async function handleExcelP10Upload(file){
 }
 
 /* ================= PERSISTENCE TO LOCAL CACHE & GOOGLE DRIVE ================= */
-function persistLocal(){
-  try{
-    localStorage.setItem(STATE_CACHE_KEY,JSON.stringify(serializeFullState()));
-    return true;
-  }catch(e){
-    msg("Peringatan penyimpanan lokal: "+(e.message||e));
-    return false;
-  }
-}
-
 function serializeFullState(){
   const cleanDocs={};
   for(const k in docs){
@@ -1541,10 +1368,7 @@ function serializeFullState(){
   return{
     version:2,
     updatedAt:new Date().toISOString(),
-    owner:(AUTH&&AUTH.user&&AUTH.user.username)||"",
     UL,
-    ULBASE,
-    DIRTY:Array.from(DIRTY.keys()),
     PERM,
     ROS,
     FL,
@@ -1553,39 +1377,8 @@ function serializeFullState(){
   };
 }
 
-/* Perubahan Unit Layanan bersama (UL) yang belum terkirim: hanya bagian yang berbeda dari basis terakhir dari server */
-function ulDiff(){
-  const out={},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-  ["m","k","p"].forEach(k=>{
-    const cur=UL[k]||{},base=ULBASE[k]||{},d={};
-    Object.keys(cur).forEach(f=>{if(!same(cur[f],base[f]))d[f]=cur[f]});
-    if(Object.keys(d).length)out[k]=d;
-  });
-  ["c4","c5"].forEach(k=>{if(!same(UL[k],ULBASE[k]))out[k]=UL[k]});
-  return out;
-}
-
-/* Payload ke server: hanya unit yang berubah di perangkat ini + diff UL, agar data terbaru admin lain tidak tertimpa */
-function serializeForServer(){
-  const units=Array.from(DIRTY.keys()).filter(u=>canEditUnit(u));
-  const ver={};units.forEach(u=>{ver[u]=DIRTY.get(u)});
-  const full=serializeFullState();
-  const pick=o=>{const r={};units.forEach(u=>{if(o&&o[u]!==undefined)r[u]=o[u]});return r};
-  const docsO={};
-  for(const k in full.docs){const u=+k.split("_")[1];if(units.includes(u))docsO[k]=full.docs[k]}
-  return{
-    payload:{version:2,updatedAt:full.updatedAt,UL:ulDiff(),ROS:pick(full.ROS),FL:pick(full.FL),PERM:pick(full.PERM),PERM_P12:pick(full.PERM_P12),docs:docsO},
-    units,ver,
-    ulSnap:JSON.parse(JSON.stringify(UL))
-  };
-}
-
-function hydrateFullState(stObj,fromCache){
+function hydrateFullState(stObj){
   if(!stObj||typeof stObj!=="object")return;
-  const pendingUl=fromCache?{}:ulDiff();
-  const prevLocalUL=fromCache?null:JSON.parse(JSON.stringify(UL));
-  const dirtyUnits=fromCache?new Set():new Set(DIRTY.keys());
-
   if(stObj.UL&&typeof stObj.UL==="object"){
     const baseUL=UL0();
     const incomingUL=stObj.UL;
@@ -1598,109 +1391,60 @@ function hydrateFullState(stObj,fromCache){
     };
   }
   if(stObj.PERM&&typeof stObj.PERM==="object"){
-    for(const u in stObj.PERM){
-      if(!dirtyUnits.has(+u))PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
-    }
+    for(const u in stObj.PERM)PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
   }
   if(stObj.ROS&&typeof stObj.ROS==="object"){
-    for(const u in stObj.ROS){
-      if(!dirtyUnits.has(+u)&&Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
-    }
+    for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
   }
   if(stObj.FL&&typeof stObj.FL==="object"){
-    for(const u in stObj.FL){
-      if(!dirtyUnits.has(+u)&&Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
-    }
+    for(const u in stObj.FL)if(Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
   }
   if(stObj.PERM_P12&&typeof stObj.PERM_P12==="object"){
-    for(const u in stObj.PERM_P12){
-      if(!dirtyUnits.has(+u)&&Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
-    }
+    for(const u in stObj.PERM_P12)if(Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
   }
   if(stObj.docs&&typeof stObj.docs==="object"){
     for(const k in stObj.docs){
       const parts=k.split("_");
       if(parts.length>=2){
         const u=+parts[1],m=parts[0];
-        if(!dirtyUnits.has(u))docs[k]=norm(stObj.docs[k],u,m);
+        docs[k]=norm(stObj.docs[k],u,m);
       }
     }
   }
-  if(fromCache){
-    ULBASE=(stObj.ULBASE&&typeof stObj.ULBASE==="object")?stObj.ULBASE:JSON.parse(JSON.stringify(UL));
-    DIRTY.clear();
-    (Array.isArray(stObj.DIRTY)?stObj.DIRTY:[]).forEach(u=>DIRTY.set(+u,1));
-  }else{
-    ULBASE=JSON.parse(JSON.stringify(UL));
-    // Pertahankan perubahan lokal UL yang belum sempat tersinkron ke server
-    ["m","k","p"].forEach(rk=>{
-      if(pendingUl[rk])Object.assign(UL[rk],pendingUl[rk]);
-      // Jika di cache lokal sudah terisi foto/nama/telp namun di server masih kosong, pertahankan data lokal
-      if(prevLocalUL&&prevLocalUL[rk]){
-        ["n","t","f"].forEach(fk=>{
-          if(prevLocalUL[rk][fk]&&!UL[rk][fk])UL[rk][fk]=prevLocalUL[rk][fk];
-        });
+}
+
+function saveAllState(){
+  if(!canEditUnit(unit)){
+    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[unit]+".");
+    return;
+  }
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    timer=0;
+    try{
+      localStorage.setItem(STATE_CACHE_KEY,JSON.stringify(serializeFullState()));
+      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (atur URL GAS di Koneksi & Logo untuk sinkronisasi Google Drive).");
+    }catch(e){
+      msg("Peringatan penyimpanan lokal: "+(e.message||e));
+    }
+  },300);
+
+  if(GAS_CFG.url){
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(async()=>{
+      syncTimer=0;
+      try{
+        const resp=await callGAS({action:"saveState",state:serializeFullState()});
+        if(resp&&resp.ok)msg("Database Google Drive tersinkronisasi.");
+      }catch(e){
+        if(String(e&&e.message)!=="UNAUTHORIZED"){
+          msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e));
+        }
       }
-    });
-    if(pendingUl.c4)UL.c4=pendingUl.c4;
-    if(prevLocalUL&&Array.isArray(prevLocalUL.c4)&&prevLocalUL.c4[0]&&prevLocalUL.c4[0].id&&(!UL.c4[0]||!UL.c4[0].id)){
-      UL.c4=prevLocalUL.c4;
-    }
-    if(pendingUl.c5)UL.c5=pendingUl.c5;
-    if(prevLocalUL&&Array.isArray(prevLocalUL.c5)&&prevLocalUL.c5[0]&&prevLocalUL.c5[0].id&&(!UL.c5[0]||!UL.c5[0].id)){
-      UL.c5=prevLocalUL.c5;
-    }
+    },1200);
   }
 }
-
-function hydrateFromLocalCache(){
-  let raw=null;
-  try{raw=localStorage.getItem(STATE_CACHE_KEY)}catch(e){}
-  if(!raw)return;
-  try{
-    const obj=JSON.parse(raw);
-    const me=(AUTH&&AUTH.user&&AUTH.user.username)||"";
-    if(!obj.owner||!me||obj.owner===me){
-      hydrateFullState(obj,true);
-    }
-  }catch(e){}
-}
-
-function setSyncBadge(text){
-  const b=$("#sync-badge");
-  if(b)b.textContent=text;
-}
-
-async function flushServerSync(opts={}){
-  const silent=Boolean(opts.silent);
-  if(!GAS_CFG.url||!AUTH||!AUTH.token)return true;
-  const packData=serializeForServer();
-  const hasUlChanges=Object.keys(packData.payload.UL||{}).length>0;
-  if(!packData.units.length&&!hasUlChanges)return true;
-  setSyncBadge("Menyinkronkan ke Drive...");
-  try{
-    const resp=await callGAS({action:"saveState",state:packData.payload});
-    if(resp&&resp.ok){
-      packData.units.forEach(u=>{
-        if(DIRTY.get(u)===packData.ver[u])DIRTY.delete(u);
-      });
-      ULBASE=packData.ulSnap;
-      persistLocal();
-      setSyncBadge("Google Drive DB · Tersinkron");
-      msg("Database Google Drive tersinkronisasi.",silent);
-      return true;
-    }else if(resp&&resp.error){
-      setSyncBadge("Google Drive DB · Gagal sinkron");
-      msg("Gagal sinkronisasi ke Google Drive: "+resp.error,silent);
-    }
-  }catch(e){
-    if(String(e&&e.message)!=="UNAUTHORIZED"){
-      setSyncBadge("Google Drive DB · Gagal sinkron");
-      msg("Gagal sinkronisasi ke Google Drive: "+(e.message||e),silent);
-    }
-  }
-  return false;
-}
+const sv=()=>saveAllState();
 
 /* Kumpulkan daftar berkas lampiran asli per poin agar ikut tersimpan rapi di folder poin */
 function collectPointAttachments(p,u){
@@ -1799,55 +1543,35 @@ async function saveCompletedPointToDrive(p,u=unit){
   }
 }
 
-function saveAllState(targetUnit=unit,isSharedUL=false,immediate=false){
-  if(!isSharedUL&&!canEditUnit(targetUnit)){
-    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[targetUnit]+".",true);
-    return;
-  }
-  if(!isSharedUL)markDirty(targetUnit);
-  if(GAS_CFG.url)setSyncBadge("Menunggu sinkronisasi...");
+/* ================= MEDIA COMPRESSION & EVENT HANDLERS ================= */
+let sw=null;
+const TPL={
+  "U.p3":()=>({t:"Dokumen "+(PM(unit).p3.length+1),id:"",nm:"",sz:0,d:""}),
+  "H":()=>({n:"",j:"Petugas",d:"",f:"",nm:"",mime:""}),
+  "p15.r":()=>({t:"Ruangan kerja",i:"",d:"",k:"Baik",n:"",f:[]}),
+  "p16.r":()=>({t:"",l:"",v:"1",k:"Baik",f:[]}),
+  "p7.r":()=>({l:UN[unit],g:"",j:"",s:"Baik",f:""}),
+  "p8.r.A":()=>({g:"A",n:"",s:"bh",v:"",b:"",x:"",h:"",k:""}),
+  "p8.r.B":()=>({g:"B",n:"",s:"bh",v:"",b:"",x:"",h:"",k:""}),
+  "p9.r":()=>({n:"",j:"Petugas",a:["","","","",""],k:""})
+};
 
-  // Simpan segera ke localStorage agar tidak hilang jika tab di-refresh mendadak
-  persistLocal();
-
-  clearTimeout(timer);
-  timer=setTimeout(()=>{
-    timer=0;
-    if(persistLocal()){
-      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (sinkronisasi lokal aktif).",true);
-    }
-  },200);
-
-  if(GAS_CFG.url){
-    clearTimeout(syncTimer);
-    if(immediate||isSharedUL){
-      syncTimer=0;
-      syncPromise=flushServerSync({silent:false});
-    }else{
-      syncTimer=setTimeout(()=>{
-        syncTimer=0;
-        syncPromise=flushServerSync({silent:true});
-      },550);
-    }
-  }
+async function pack(f){
+  const im=await createImageBitmap(f),s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.75));
 }
-const sv=(targetUnit=unit,isSharedUL=false,immediate=false)=>saveAllState(targetUnit,isSharedUL,immediate);
 
-window.addEventListener("beforeunload",e=>{
-  const hasUnsynced=Boolean(syncTimer)||DIRTY.size>0||Object.keys(ulDiff()).length>0;
-  if(hasUnsynced&&GAS_CFG.url&&AUTH&&AUTH.token){
-    e.preventDefault();
-    e.returnValue="";
-  }
+document.addEventListener("input",e=>{
+  const k=e.target.dataset.k;if(!k)return;
+  if(!canEditUnit(unit))return;
+  const[o,f]=ref(k);o[f]=e.target.value;
+  refresh();sv();
 });
 
 document.addEventListener("change",async e=>{
   const t=e.target,p=t.dataset.up;
-
-  if(t.dataset.dcPart){
-    handleDateCombo(t);
-    return;
-  }
 
   /* Upload Logo Perusahaan */
   if(t.id==="logo-file"){
@@ -1928,22 +1652,18 @@ document.addEventListener("change",async e=>{
 
   /* Upload PDF (Poin 2, 3, 4, 5, 6, 7B) */
   if(t.dataset.upf){
-    const targetPath=t.dataset.upf;
-    const isSharedUL=targetPath.startsWith("L.");
-    if(!isSharedUL&&!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
-    const f=t.files[0];t.value="";
-    if(!f)return;
-    if(f.size>2097152){msg("Ukuran "+f.name+" melebihi 2 MB. Kompres dulu lalu unggah ulang.");return}
-    if(!/\.pdf$/i.test(f.name)){msg("Hanya file PDF yang diterima.");return}
+    if(!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
+    const f=t.files[0];if(!f)return;
+    if(f.size>2097152){msg("Ukuran "+f.name+" melebihi 2 MB. Kompres dulu lalu unggah ulang.");t.value="";return}
+    if(!/\.pdf$/i.test(f.name)){msg("Hanya file PDF yang diterima.");t.value="";return}
     try{
       msg("Mengunggah berkas PDF ke Google Drive...");
-      const id=await uploadAssetToDrive(f,f.name,"application/pdf",{unit,bulan:$("#bln").value,poin:pt,isSharedUL,isComplete:false});
-      const[o,k]=ref(targetPath);
+      const id=await uploadAssetToDrive(f,f.name,"application/pdf",{unit,bulan:$("#bln").value,poin:pt,isComplete:false});
+      const[o,k]=ref(t.dataset.upf);
       const prevT=(o[k]&&o[k].t)||"";
-      const prevK=(o[k]&&o[k].k)||"";
-      const v={id,nm:f.name,sz:f.size,d:TD,t:prevT,k:prevK};
+      const v={id,nm:f.name,sz:f.size,d:TD,t:prevT};
       if(Array.isArray(o[k]))o[k].push(v);else Object.assign(o[k],v);
-      sv(unit,isSharedUL,true);render();msg("Berkas PDF terunggah & sedang disinkronkan ke Google Drive...");
+      sv();render();msg("Berkas PDF terunggah ke database Google Drive.");
     }catch(x){msg("Gagal mengunggah PDF: "+(x.message||x))}
     return;
   }
@@ -1955,25 +1675,23 @@ document.addEventListener("change",async e=>{
       if(!canEditUnit(unit)||!canEditUnit(to)){msg("Akses ditolak untuk memindahkan kendaraan.");return}
       const v=FL[unit].splice(+t.dataset.mv,1)[0];
       FL[to].push(v);
-      markDirty(unit);
-      sv(to);msg("Kendaraan "+v.p+" dipindahkan ke ULP "+UN[to]+".");render();
+      sv();msg("Kendaraan "+v.p+" dipindahkan ke ULP "+UN[to]+".");render();
     }
     return;
   }
 
   /* Upload Foto Eviden */
   if(!p)return;
-  const isSharedUL=p.startsWith("L.");
-  if(!isSharedUL&&!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
+  if(!canEditUnit(unit)){t.value="";msg("Akses ditolak.");return}
   msg("Mengompres & mengunggah foto...");
   try{
     for(const f of t.files){
       const packed=await pack(f);
-      const id=await uploadAssetToDrive(packed,f.name.replace(/\.[^.]+$/,".jpg"),"image/jpeg",{unit,bulan:$("#bln").value,poin:pt,isSharedUL,isComplete:false});
+      const id=await uploadAssetToDrive(packed,f.name.replace(/\.[^.]+$/,".jpg"),"image/jpeg",{unit,bulan:$("#bln").value,poin:pt,isComplete:false});
       const[o,k]=ref(p);
       if(Array.isArray(o[k]))o[k].push(id);else o[k]=id;
     }
-    msg("Foto terunggah & sedang disinkronkan ke Google Drive...");sv(unit,isSharedUL,true);render();
+    msg("Foto terunggah.");sv();render();
   }catch(x){msg("Gagal mengunggah foto: "+(x.message||x))}
 });
 
@@ -2009,26 +1727,24 @@ document.addEventListener("click",async e=>{
   else if(D.swok){
     if(!canEditUnit(unit))return;
     const i=+D.swok;
-    ROS[unit][i]={n:"",j:ROS[unit][i].j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""},k:""};
+    ROS[unit][i]={n:"",j:ROS[unit][i].j,t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}};
     sw=null;sv();render();
     msg("Personil diganti. Isi nama dan foto baru. Sertifikat lama di Poin 6 sudah dihapus.");
   }
   else if(D.addr){
     if(!canEditUnit(unit))return;
-    ROS[unit].push({n:"",j:"Petugas",t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""},k:""});
+    ROS[unit].push({n:"",j:"Petugas",t:"",f:"",c:{id:"",nm:"",sz:0,d:"",t:""}});
     sv();render();
   }
   else if(D.delr){if(!canEditUnit(unit))return;ROS[unit].splice(+D.delr,1);sv();render()}
   else if(D.clrf){
-    const isSharedUL=D.clrf.startsWith("L.");
-    if(!isSharedUL&&!canEditUnit(unit))return;
+    if(!canEditUnit(unit))return;
     const[o,k]=ref(D.clrf);
     Object.assign(o[k],{id:"",nm:"",sz:0,d:"",t:""});
-    sv(unit,isSharedUL);render();
+    sv();render();
   }
   else if(D.act=="allbaik"){if(!canEditUnit(unit))return;doc().p9.r.forEach(x=>x.a=x.a.map(v=>v||"Baik"));sv();render()}
   else if(D.open){pt=+D.open;tab="form";render()}
-  else if(D.pdfsize)checkPdfSize(+D.pdfsize);
   else if(D.pdf)pdf(+D.pdf);
   else if(D.all){const p=+$("#mp").value;for(let i=0;i<6;i++)await pdf(p,i)}
   else if(D.add){
@@ -2044,15 +1760,14 @@ document.addEventListener("click",async e=>{
     sv();render();
   }
   else if(D.clr){
-    const isSharedUL=D.clr.startsWith("L.");
-    if(!isSharedUL&&!canEditUnit(unit))return;
+    if(!canEditUnit(unit))return;
     const[o,k]=ref(D.clr);
     o[k]="";
     if(o&&typeof o==="object"){
       if("nm" in o)o.nm="";
       if("mime" in o)o.mime="";
     }
-    sv(unit,isSharedUL);render();
+    sv();render();
   }
 });
 
@@ -2215,7 +1930,7 @@ async function buildPdfDoc(p,u=unit){
   if(p==2){const F=PM(u).p2;T(["No","Nama berkas","Ukuran","Tanggal unggah"],F.map((x,i)=>[i+1,x.nm,sz(x.sz),fd(x.d)]));cnt("Jumlah file: "+F.length+" (minimal 2)")}
   if(p==3){const S3=PM(u).p3;T(["No","Dokumen","Nama berkas","Ukuran","Tanggal unggah"],S3.map((x,i)=>[i+1,x.t,x.id?x.nm:"Belum ada berkas",x.id?sz(x.sz):"-",x.id?fd(x.d):"-"]));cnt("Jumlah file: "+S3.filter(x=>x.id).length+" dari "+S3.length+" dokumen")}
   if(p==4){const c=UL.c4[0];T(["Nama Pengawas K3","Dokumen","Nama berkas","Status"],[[UL.p.n,c.l,c.id?c.nm:"Belum ada",c.id?"Terunggah":"Belum ada"]])}
-  if(p==5){const c=UL.c5[0],exp=addy3(c.t),hasKet=String(c.k||"").trim().length>0;T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Berlaku Sampai (+3 Thn)","Status","Keterangan"],[[UL.k.n,c.l,c.id?c.nm:"Belum ada",fd(c.t),fd(exp),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":hasKet?"Kedaluwarsa (ada ket.)":"Kedaluwarsa",c.k||""]])}
+  if(p==5){const c=UL.c5[0],exp=addy3(c.t);T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Berlaku Sampai (+3 Thn)","Status"],[[UL.k.n,c.l,c.id?c.nm:"Belum ada",fd(c.t),fd(exp),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":"Kedaluwarsa"]])}
   if(p==6){const R=ROS[u]||[];cnt(R.filter(x=>x.c&&x.c.id).length+" dari "+R.length+" pegawai memiliki sertifikat");T(["No","Nama","Jabatan","Nama berkas","Tgl Terbit","Berlaku Sampai (+3 Thn)","Keterangan"],R.map((x,i)=>[i+1,x.n,x.j,x.c&&x.c.id?x.c.nm:"Belum ada",fd(x.c?.t),fd(addy3(x.c?.t)),x.k||""]))}
   if(p==7){
     T(["No","Nama Unit","Lokasi","Group","Jenis","Status"],d.p7.r.map((x,i)=>[i+1,"ULP "+UN[u],x.l||"",x.g||"",x.j||"",x.s||""]));
@@ -2272,27 +1987,6 @@ async function buildPdfDoc(p,u=unit){
   return{P,name};
 }
 
-async function checkPdfSize(p,u=unit){
-  msg("Menghitung ukuran PDF Poin "+p+"...");
-  const built=await buildPdfDoc(p,u);
-  if(!built)return;
-  const blob=built.P.output("blob");
-  const maxBytes=2097152;
-  const pct=Math.min(100,Math.round((blob.size/maxBytes)*100));
-  const ok=blob.size<=maxBytes;
-  const box=$("#pdfm");
-  if(box){
-    box.innerHTML=`<div class="pdfm">
-      <div class="row sb">
-        <span>Estimasi ukuran file <b>${esc(built.name)}</b>: <b>${szf(blob.size)}</b> (${(blob.size/1024).toFixed(0)} KB dari batas 2,0 MB)</span>
-        <span class="chip ${ok?"c2":"c0"}">${ok?"Aman (< 2 MB)":"Melebihi 2 MB"}</span>
-      </div>
-      <div class="bar"><i style="width:${pct}%;background:${ok?"var(--ac)":"#DC2626"}"></i></div>
-    </div>`;
-  }
-  msg(`Ukuran PDF Poin ${p}: ${szf(blob.size)} (${ok?"memenuhi batas maksimal 2 MB":"melebihi 2 MB, kurangi ukuran/jumlah foto"}).`);
-}
-
 async function pdf(p,u=unit){
   msg("Menyusun PDF Poin "+p+"...");
   const built=await buildPdfDoc(p,u);
@@ -2303,15 +1997,6 @@ async function pdf(p,u=unit){
 
 async function loadFromDrive(){
   if(!GAS_CFG.url)return;
-  // Pastikan perubahan lokal yang tertunda terkirim dulu sebelum menarik data dari server
-  if(syncTimer){
-    clearTimeout(syncTimer);
-    syncTimer=0;
-  }
-  const hasPending=DIRTY.size>0||Object.keys(ulDiff()).length>0;
-  if(hasPending){
-    await flushServerSync({silent:true});
-  }
   msg("Memuat database dari Google Drive...");
   try{
     const resp=await callGAS({action:"loadState"});
@@ -2319,13 +2004,12 @@ async function loadFromDrive(){
       const stData=resp.state;
       const hasData=stData&&typeof stData==="object"&&(stData.UL||stData.docs||stData.PERM_P12||stData.ROS||stData.PERM||stData.FL);
       if(hasData){
-        hydrateFullState(stData,false);
-        persistLocal();
+        hydrateFullState(stData);
+        localStorage.setItem(STATE_CACHE_KEY,JSON.stringify(serializeFullState()));
       }
       unit=enforceUnitSelectionAccess(unit);
       if($("#unit"))$("#unit").value=String(unit);
       render();
-      setSyncBadge("Google Drive DB · Tersinkron");
       msg(hasData?"Database Google Drive berhasil dimuat.":"Database Google Drive kosong/baru, memakai data lokal.");
     }else{
       msg("Gagal memuat data dari Drive: "+(resp&&resp.error?resp.error:"Respons tidak valid"));
@@ -2416,26 +2100,15 @@ function enterAppShell(){
   refreshLogoUI();
 }
 
-async function performLogout(reasonText = "", skipRemote = false){
-  if(logoutBusy)return;
-  logoutBusy = true;
-  try{
-    if(!skipRemote && syncTimer){
-      clearTimeout(syncTimer);
-      syncTimer = 0;
-      await flushServerSync({silent:true});
-    }
-    const tok = AUTH && AUTH.token;
-    if(!skipRemote && GAS_CFG.url && tok){
-      try{ await callGAS({ action: "logout", token: tok }, false); }catch(e){}
-    }
-  }finally{
-    writeStoredSession(null);
-    hideHseProgress();
-    tab = "home";
-    logoutBusy = false;
-    showLoginGate(reasonText);
+async function performLogout(reasonText = ""){
+  const tok = AUTH && AUTH.token;
+  if(GAS_CFG.url && tok){
+    try{ await callGAS({ action: "logout", token: tok }, false); }catch(e){}
   }
+  writeStoredSession(null);
+  hideHseProgress();
+  tab = "home";
+  showLoginGate(reasonText);
 }
 
 $("#login-form").addEventListener("submit", async e => {
@@ -2462,7 +2135,6 @@ $("#login-form").addEventListener("submit", async e => {
         user: resp.user
       });
       $("#login-pass").value = "";
-      hydrateFromLocalCache();
       enterAppShell();
       await loadFromDrive();
     }else{
@@ -2480,17 +2152,18 @@ $("#login-form").addEventListener("submit", async e => {
 (async()=>{
   refreshLogoUI();
   await openIDB();
+  const cachedRaw = localStorage.getItem(STATE_CACHE_KEY);
+  if(cachedRaw){
+    try{ hydrateFullState(JSON.parse(cachedRaw)); }catch(e){}
+  }
 
   const stored = readStoredSession();
   if(!stored){
-    const prevMsg = sessionStorage.getItem(LOGOUT_MSG_KEY) || "";
-    sessionStorage.removeItem(LOGOUT_MSG_KEY);
-    showLoginGate(prevMsg);
+    showLoginGate();
     return;
   }
 
   AUTH = stored;
-  hydrateFromLocalCache();
   enterAppShell();
   render();
   if(GAS_CFG.url){
