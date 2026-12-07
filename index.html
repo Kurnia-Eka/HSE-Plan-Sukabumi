@@ -1582,6 +1582,10 @@ function serializeForServer(){
 
 function hydrateFullState(stObj,fromCache){
   if(!stObj||typeof stObj!=="object")return;
+  const pendingUl=fromCache?{}:ulDiff();
+  const prevLocalUL=fromCache?null:JSON.parse(JSON.stringify(UL));
+  const dirtyUnits=fromCache?new Set():new Set(DIRTY.keys());
+
   if(stObj.UL&&typeof stObj.UL==="object"){
     const baseUL=UL0();
     const incomingUL=stObj.UL;
@@ -1594,23 +1598,31 @@ function hydrateFullState(stObj,fromCache){
     };
   }
   if(stObj.PERM&&typeof stObj.PERM==="object"){
-    for(const u in stObj.PERM)PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
+    for(const u in stObj.PERM){
+      if(!dirtyUnits.has(+u))PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
+    }
   }
   if(stObj.ROS&&typeof stObj.ROS==="object"){
-    for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
+    for(const u in stObj.ROS){
+      if(!dirtyUnits.has(+u)&&Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
+    }
   }
   if(stObj.FL&&typeof stObj.FL==="object"){
-    for(const u in stObj.FL)if(Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
+    for(const u in stObj.FL){
+      if(!dirtyUnits.has(+u)&&Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
+    }
   }
   if(stObj.PERM_P12&&typeof stObj.PERM_P12==="object"){
-    for(const u in stObj.PERM_P12)if(Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
+    for(const u in stObj.PERM_P12){
+      if(!dirtyUnits.has(+u)&&Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
+    }
   }
   if(stObj.docs&&typeof stObj.docs==="object"){
     for(const k in stObj.docs){
       const parts=k.split("_");
       if(parts.length>=2){
         const u=+parts[1],m=parts[0];
-        docs[k]=norm(stObj.docs[k],u,m);
+        if(!dirtyUnits.has(u))docs[k]=norm(stObj.docs[k],u,m);
       }
     }
   }
@@ -1620,6 +1632,24 @@ function hydrateFullState(stObj,fromCache){
     (Array.isArray(stObj.DIRTY)?stObj.DIRTY:[]).forEach(u=>DIRTY.set(+u,1));
   }else{
     ULBASE=JSON.parse(JSON.stringify(UL));
+    // Pertahankan perubahan lokal UL yang belum sempat tersinkron ke server
+    ["m","k","p"].forEach(rk=>{
+      if(pendingUl[rk])Object.assign(UL[rk],pendingUl[rk]);
+      // Jika di cache lokal sudah terisi foto/nama/telp namun di server masih kosong, pertahankan data lokal
+      if(prevLocalUL&&prevLocalUL[rk]){
+        ["n","t","f"].forEach(fk=>{
+          if(prevLocalUL[rk][fk]&&!UL[rk][fk])UL[rk][fk]=prevLocalUL[rk][fk];
+        });
+      }
+    });
+    if(pendingUl.c4)UL.c4=pendingUl.c4;
+    if(prevLocalUL&&Array.isArray(prevLocalUL.c4)&&prevLocalUL.c4[0]&&prevLocalUL.c4[0].id&&(!UL.c4[0]||!UL.c4[0].id)){
+      UL.c4=prevLocalUL.c4;
+    }
+    if(pendingUl.c5)UL.c5=pendingUl.c5;
+    if(prevLocalUL&&Array.isArray(prevLocalUL.c5)&&prevLocalUL.c5[0]&&prevLocalUL.c5[0].id&&(!UL.c5[0]||!UL.c5[0].id)){
+      UL.c5=prevLocalUL.c5;
+    }
   }
 }
 
@@ -1671,32 +1701,6 @@ async function flushServerSync(opts={}){
   }
   return false;
 }
-
-function saveAllState(targetUnit=unit,isSharedUL=false){
-  if(!isSharedUL&&!canEditUnit(targetUnit)){
-    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[targetUnit]+".",true);
-    return;
-  }
-  if(!isSharedUL)markDirty(targetUnit);
-  if(GAS_CFG.url)setSyncBadge("Menunggu sinkronisasi...");
-
-  clearTimeout(timer);
-  timer=setTimeout(()=>{
-    timer=0;
-    if(persistLocal()){
-      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (sinkronisasi lokal aktif).",true);
-    }
-  },300);
-
-  if(GAS_CFG.url){
-    clearTimeout(syncTimer);
-    syncTimer=setTimeout(()=>{
-      syncTimer=0;
-      syncPromise=flushServerSync({silent:true});
-    },1200);
-  }
-}
-const sv=(targetUnit=unit,isSharedUL=false)=>saveAllState(targetUnit,isSharedUL);
 
 /* Kumpulkan daftar berkas lampiran asli per poin agar ikut tersimpan rapi di folder poin */
 function collectPointAttachments(p,u){
@@ -1795,43 +1799,45 @@ async function saveCompletedPointToDrive(p,u=unit){
   }
 }
 
-/* ================= MEDIA COMPRESSION & EVENT HANDLERS ================= */
-let sw=null;
-const TPL={
-  "U.p3":()=>({t:"Dokumen "+(PM(unit).p3.length+1),id:"",nm:"",sz:0,d:""}),
-  "H":()=>({n:"",j:"Petugas",d:"",f:"",nm:"",mime:"",m:1}),
-  "p15.r":()=>({t:"Ruangan kerja",i:"",d:"",k:"Baik",n:"",f:[]}),
-  "p16.r":()=>({t:"",l:"",v:"1",k:"Baik",f:[]}),
-  "p7.r":()=>({l:UN[unit],g:"",j:"",s:"Baik",f:""}),
-  "p8.r.A":()=>({g:"A",n:"",s:"bh",v:"",b:"",x:"",h:"",k:""}),
-  "p8.r.B":()=>({g:"B",n:"",s:"bh",v:"",b:"",x:"",h:"",k:""}),
-  "p9.r":()=>({n:"",j:"Petugas",a:["","","","",""],k:""})
-};
-
-async function pack(f){
-  const im=await createImageBitmap(f),s=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement("canvas");
-  c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
-  c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-  return new Promise(r=>c.toBlob(r,"image/jpeg",.75));
-}
-
-document.addEventListener("input",e=>{
-  const t=e.target;
-  if(t.dataset.dcText){
-    handleDateTextInput(t,false);
+function saveAllState(targetUnit=unit,isSharedUL=false,immediate=false){
+  if(!isSharedUL&&!canEditUnit(targetUnit)){
+    msg("Perubahan tidak disimpan: Anda tidak memiliki hak edit untuk ULP "+UN[targetUnit]+".",true);
     return;
   }
-  const k=t.dataset.k;if(!k)return;
-  const isSharedUL=k.startsWith("L.");
-  if(!isSharedUL&&!canEditUnit(unit))return;
-  const[o,f]=ref(k);o[f]=t.value;
-  refresh();sv(unit,isSharedUL);
-});
+  if(!isSharedUL)markDirty(targetUnit);
+  if(GAS_CFG.url)setSyncBadge("Menunggu sinkronisasi...");
 
-document.addEventListener("focusout",e=>{
-  const t=e.target;
-  if(t&&t.dataset&&t.dataset.dcText){
-    handleDateTextInput(t,true);
+  // Simpan segera ke localStorage agar tidak hilang jika tab di-refresh mendadak
+  persistLocal();
+
+  clearTimeout(timer);
+  timer=setTimeout(()=>{
+    timer=0;
+    if(persistLocal()){
+      msg(GAS_CFG.url?"Tersimpan di browser & menjadwalkan sinkronisasi Google Drive...":"Tersimpan di browser (sinkronisasi lokal aktif).",true);
+    }
+  },200);
+
+  if(GAS_CFG.url){
+    clearTimeout(syncTimer);
+    if(immediate||isSharedUL){
+      syncTimer=0;
+      syncPromise=flushServerSync({silent:false});
+    }else{
+      syncTimer=setTimeout(()=>{
+        syncTimer=0;
+        syncPromise=flushServerSync({silent:true});
+      },550);
+    }
+  }
+}
+const sv=(targetUnit=unit,isSharedUL=false,immediate=false)=>saveAllState(targetUnit,isSharedUL,immediate);
+
+window.addEventListener("beforeunload",e=>{
+  const hasUnsynced=Boolean(syncTimer)||DIRTY.size>0||Object.keys(ulDiff()).length>0;
+  if(hasUnsynced&&GAS_CFG.url&&AUTH&&AUTH.token){
+    e.preventDefault();
+    e.returnValue="";
   }
 });
 
@@ -1937,7 +1943,7 @@ document.addEventListener("change",async e=>{
       const prevK=(o[k]&&o[k].k)||"";
       const v={id,nm:f.name,sz:f.size,d:TD,t:prevT,k:prevK};
       if(Array.isArray(o[k]))o[k].push(v);else Object.assign(o[k],v);
-      sv(unit,isSharedUL);render();msg("Berkas PDF terunggah ke database Google Drive.");
+      sv(unit,isSharedUL,true);render();msg("Berkas PDF terunggah & sedang disinkronkan ke Google Drive...");
     }catch(x){msg("Gagal mengunggah PDF: "+(x.message||x))}
     return;
   }
@@ -1967,7 +1973,7 @@ document.addEventListener("change",async e=>{
       const[o,k]=ref(p);
       if(Array.isArray(o[k]))o[k].push(id);else o[k]=id;
     }
-    msg("Foto terunggah.");sv(unit,isSharedUL);render();
+    msg("Foto terunggah & sedang disinkronkan ke Google Drive...");sv(unit,isSharedUL,true);render();
   }catch(x){msg("Gagal mengunggah foto: "+(x.message||x))}
 });
 
@@ -2297,6 +2303,15 @@ async function pdf(p,u=unit){
 
 async function loadFromDrive(){
   if(!GAS_CFG.url)return;
+  // Pastikan perubahan lokal yang tertunda terkirim dulu sebelum menarik data dari server
+  if(syncTimer){
+    clearTimeout(syncTimer);
+    syncTimer=0;
+  }
+  const hasPending=DIRTY.size>0||Object.keys(ulDiff()).length>0;
+  if(hasPending){
+    await flushServerSync({silent:true});
+  }
   msg("Memuat database dari Google Drive...");
   try{
     const resp=await callGAS({action:"loadState"});
