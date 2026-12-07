@@ -174,6 +174,29 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
   </form>
 </div>
 
+<div id="password-modal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="password-title">
+  <form id="password-form" class="modal" autocomplete="off">
+    <div class="row sb">
+      <h2 id="password-title">Ganti Password</h2>
+      <button type="button" id="password-close" class="sec">Tutup</button>
+    </div>
+    <div class="mu">Gunakan password baru yang kuat dan berbeda dari password saat ini. Setelah berhasil, seluruh sesi akun pada perangkat lain akan diminta login kembali.</div>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Password saat ini
+      <input id="password-current" type="password" required autocomplete="current-password" minlength="1">
+    </label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Password baru
+      <input id="password-new" type="password" required autocomplete="new-password" minlength="10" maxlength="128">
+    </label>
+    <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600">Ulangi password baru
+      <input id="password-confirm" type="password" required autocomplete="new-password" minlength="10" maxlength="128">
+    </label>
+    <div id="password-error" class="login-err"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button type="submit" id="password-submit" class="p">Simpan Password Baru</button>
+    </div>
+  </form>
+</div>
+
 <div id="app-shell" style="display:none">
 <header class="top">
   <div class="top-brand">
@@ -193,6 +216,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx
     <button id="btn-sync-now" title="Muat ulang data dari Google Drive">Muat Ulang DB</button>
     <button id="btn-cfg" title="Atur Logo Kop Surat & K3">Logo Kop Surat</button>
     <button id="btn-theme" title="Ganti mode tampilan Terang / Gelap">Tema</button>
+    <button id="btn-change-password" title="Ganti password akun">Ganti Password</button>
     <button id="btn-logout" title="Akhiri sesi dan keluar">Keluar</button>
     <div class="k3-badge" id="top-k3-wrap" title="Logo K3"></div>
   </nav>
@@ -1876,6 +1900,38 @@ $("#cfg-save").onclick=()=>{
 };
 $("#btn-sync-now").onclick=()=>loadFromDrive();
 if($("#btn-logout"))$("#btn-logout").onclick=()=>performLogout("Anda telah keluar dari sesi aplikasi.");
+
+if($("#btn-change-password"))$("#btn-change-password").onclick=()=>{
+  $("#password-form").reset();
+  $("#password-error").textContent="";
+  $("#password-error").classList.remove("show");
+  $("#password-modal").classList.add("open");
+  $("#password-current").focus();
+};
+if($("#password-close"))$("#password-close").onclick=()=>$("#password-modal").classList.remove("open");
+if($("#password-form"))$("#password-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const currentPassword=$("#password-current").value;
+  const newPassword=$("#password-new").value;
+  const confirmPassword=$("#password-confirm").value;
+  const errorEl=$("#password-error");
+  errorEl.classList.remove("show");
+  if(newPassword.length<10){errorEl.textContent="Password baru minimal 10 karakter.";errorEl.classList.add("show");return;}
+  if(newPassword!==confirmPassword){errorEl.textContent="Konfirmasi password baru tidak sama.";errorEl.classList.add("show");return;}
+  const submit=$("#password-submit");
+  submit.disabled=true;submit.textContent="Menyimpan...";
+  try{
+    const resp=await callGAS({action:"changePassword",currentPassword,newPassword});
+    if(!resp||!resp.ok){throw new Error((resp&&resp.error)||"Password gagal diganti.");}
+    $("#password-modal").classList.remove("open");
+    $("#password-form").reset();
+    await performLogout("Password berhasil diganti. Silakan login kembali menggunakan password baru.");
+  }catch(err){
+    errorEl.textContent=err.message||String(err);errorEl.classList.add("show");
+  }finally{
+    submit.disabled=false;submit.textContent="Simpan Password Baru";
+  }
+});
 
 /* ================= ZIP & PDF EXPORT (< 2 MB, DENGAN LOGO & KOP SURAT PT. PLN SERVICES) ================= */
 function fl_(p,u){
