@@ -99,6 +99,11 @@ th{background:var(--hd);font-weight:700;color:var(--ac-dark)}
 :root[data-theme="dark"] th{color:#A7F3D0}
 th.g{text-align:left}
 .in{width:100%;min-width:70px;padding:6px 8px;min-height:36px}.nm{min-width:60px;width:76px}
+.date-entry-wrap{display:flex;flex-direction:column;gap:5px;min-width:205px}
+.date-entry{width:100%;min-width:120px;padding:6px 8px;min-height:36px;font:inherit;border:1px solid var(--bd2);border-radius:7px;background:var(--cd);color:var(--tx);letter-spacing:.04em}
+.date-parts{display:grid;grid-template-columns:1fr 1.35fr 1.25fr;gap:4px}
+.date-parts select{min-width:0;width:100%;padding:4px 5px;min-height:30px;font:inherit;font-size:11px;border:1px solid var(--bd);border-radius:6px;background:var(--cd);color:var(--tx)}
+.date-hint{font-size:10px;color:var(--mu);line-height:1.25}
 .ph{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)}
 .fs{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.fr{width:150px;border:2px solid var(--ac);border-radius:8px;overflow:hidden;background:var(--cd)}.fr img{display:block;width:100%;height:105px;object-fit:cover}.fr span{display:flex;justify-content:space-between;align-items:center;background:var(--ac);color:#fff;font-size:12px;padding:2px 8px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--tx);border:1px solid var(--bd2);border-radius:8px;padding:0 10px;min-height:36px;font-size:13px;background:var(--cd)}
@@ -828,7 +833,10 @@ const ref=p=>{
   for(let i=s;i<a.length-1;i++)o=o[a[i]];
   return[o,a[a.length-1]];
 };
-const inp=(p,v,l,t="text",c="in")=>`<input class="${c}" type="${t}" aria-label="${l}" data-k="${p}" value="${esc(v)}">`;
+const dateISOToDigits=v=>{const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+m[2]+m[1]:""};
+const parseDDMMYYYY=v=>{const d=String(v||"").replace(/\D/g,"");if(!/^\d{8}$/.test(d))return null;const day=+d.slice(0,2),month=+d.slice(2,4),year=+d.slice(4,8);const dt=new Date(year,month-1,day);if(dt.getFullYear()!==year||dt.getMonth()!==month-1||dt.getDate()!==day)return null;return `${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`};
+const dateWidget=(p,v,l,c="in")=>{const digits=dateISOToDigits(v),day=digits?digits.slice(0,2):"",month=digits?digits.slice(2,4):"",year=digits?digits.slice(4,8):"";const months=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];const opts=(items,selected,placeholder)=>`<option value="">${placeholder}</option>`+items.map(([val,label])=>`<option value="${val}"${val===selected?" selected":""}>${label}</option>`).join("");const days=Array.from({length:31},(_,i)=>[String(i+1).padStart(2,"0"),String(i+1)]),mos=months.map((m,i)=>[String(i+1).padStart(2,"0"),m]),years=Array.from({length:81},(_,i)=>[String(1980+i),String(1980+i)]);return `<div class="date-entry-wrap" data-date-widget data-k="${p}"><input class="date-entry ${c}" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="DDMMYYYY" aria-label="${l} (ketik DDMMYYYY)" data-date-entry="1" data-k="${p}" value="${digits}"><div class="date-parts"><select aria-label="Tanggal ${l}" data-date-part="day" data-k="${p}">${opts(days,day,"Tanggal")}</select><select aria-label="Bulan ${l}" data-date-part="month" data-k="${p}">${opts(mos,month,"Bulan")}</select><select aria-label="Tahun ${l}" data-date-part="year" data-k="${p}">${opts(years,year,"Tahun")}</select></div><span class="date-hint">Ketik 8 angka (DDMMYYYY) atau pilih tanggal, bulan, dan tahun.</span></div>`};
+const inp=(p,v,l,t="text",c="in")=>t==="date"?dateWidget(p,v,l,c):`<input class="${c}" type="${t}" aria-label="${l}" data-k="${p}" value="${esc(v)}">`;
 const sel=(p,v,o,l)=>`<select class="in" aria-label="${l}" data-k="${p}">${o.map(x=>`<option value="${esc(x)}"${x==v?" selected":""}>${esc(x||"Pilih")}</option>`).join("")}</select>`;
 const upl=(p,m)=>`<label class="btn p" style="display:inline-flex;align-items:center;padding:0 12px;min-height:38px;border-radius:8px;cursor:pointer;font-size:13px">Unggah foto<input type="file" accept="image/*"${m?" multiple":""} data-up="${p}" style="display:none"></label>`;
 const uplDoc=(p,m)=>`<label class="btn p" style="display:inline-flex;align-items:center;padding:0 12px;min-height:38px;border-radius:8px;cursor:pointer;font-size:13px">Unggah berkas<input type="file" accept="image/*,application/pdf"${m?" multiple":""} data-updoc="${p}" style="display:none"></label>`;
@@ -1614,14 +1622,32 @@ async function pack(f){
 }
 
 document.addEventListener("input",e=>{
-  const k=e.target.dataset.k;if(!k)return;
+  const target=e.target;
+  if(target.dataset.dateEntry){
+    if(!canEditUnit(unit))return;
+    const digits=target.value.replace(/\D/g,"").slice(0,8);target.value=digits;
+    if(digits.length===8){const iso=parseDDMMYYYY(digits);if(iso){const[o,f]=ref(target.dataset.k);o[f]=iso;const wrap=target.closest("[data-date-widget]");if(wrap)wrap.querySelectorAll("[data-date-part]").forEach(x=>{const part=x.dataset.datePart;x.value=part==="day"?digits.slice(0,2):part==="month"?digits.slice(2,4):digits.slice(4,8)});sv();}else{target.setCustomValidity("Tanggal tidak valid. Periksa tanggal, bulan, dan tahun.");target.reportValidity();target.setCustomValidity("");}}
+    return;
+  }
+  const k=target.dataset.k;if(!k)return;
   if(!canEditUnit(unit))return;
-  const[o,f]=ref(k);o[f]=e.target.value;
+  const[o,f]=ref(k);o[f]=target.value;
   refresh();sv();
 });
 
 document.addEventListener("change",async e=>{
   const t=e.target,p=t.dataset.up;
+  if(t.dataset.datePart){
+    if(!canEditUnit(unit))return;
+    const wrap=t.closest("[data-date-widget]"),k=t.dataset.k;if(!wrap||!k)return;
+    const parts={};wrap.querySelectorAll("[data-date-part]").forEach(x=>parts[x.dataset.datePart]=x.value);
+    if(parts.day&&parts.month&&parts.year){const iso=parseDDMMYYYY(parts.day+parts.month+parts.year);if(!iso){msg("Tanggal tidak valid. Periksa pilihan tanggal, bulan, dan tahun.");return;}const[o,f]=ref(k);o[f]=iso;const entry=wrap.querySelector("[data-date-entry]");if(entry)entry.value=parts.day+parts.month+parts.year;sv();}
+    return;
+  }
+  if(t.dataset.dateEntry){
+    const digits=t.value.replace(/\D/g,"");if(digits.length!==8||!parseDDMMYYYY(digits)){msg("Isi tanggal dengan 8 angka DDMMYYYY yang valid.");return;}
+    const[o,f]=ref(t.dataset.k);o[f]=parseDDMMYYYY(digits);sv();return;
+  }
 
   /* Upload Logo Perusahaan */
   if(t.id==="logo-file"){
@@ -1661,7 +1687,6 @@ document.addEventListener("change",async e=>{
 
   if(!AUTH)return;
 
-  if(t.type=="date"&&tab=="form"&&(pt>=4))render();
 
   /* Upload Excel khusus Poin 10 */
   if(t.dataset.upx){
