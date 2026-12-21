@@ -1424,13 +1424,20 @@ function hydrateFullState(stObj){
     }
   }
 
-  const allP12Keys=new Set([
-    ...Object.keys(prevPermP12),
-    ...Object.keys((stObj.PERM_P12&&typeof stObj.PERM_P12==="object")?stObj.PERM_P12:{})
-  ]);
+    const isJunkPermRow_=(emp)=>{
+    if(!emp||typeof emp!=="object")return true;
+    const nama=String(emp.nama||emp.name||"").trim();
+    const nik=String(emp.nik||emp.id||"").trim();
+    const berkas=String(emp.f||"").trim();
+    const tgl=String(emp.d||"").trim();
+    if(!berkas&&!tgl&&!nik&&nama.length<=5)return true;
+    return false;
+  };
+
   allP12Keys.forEach(u=>{
-    const oldList=Array.isArray(prevPermP12[u])?prevPermP12[u]:[];
-    const nextList=(stObj.PERM_P12&&Array.isArray(stObj.PERM_P12[u]))?stObj.PERM_P12[u]:null;
+    const oldList=(Array.isArray(prevPermP12[u])?prevPermP12[u]:[]).filter(x=>!isJunkPermRow_(x));
+    const rawNext=(stObj.PERM_P12&&Array.isArray(stObj.PERM_P12[u]))?stObj.PERM_P12[u]:null;
+    const nextList=rawNext?rawNext.filter(x=>!isJunkPermRow_(x)):null;
 
     if(nextList===null){
       if(oldList.length)PERM_P12[u]=oldList;
@@ -1456,18 +1463,6 @@ function hydrateFullState(stObj){
     });
     PERM_P12[u]=Array.from(byKey.values());
   });
-
-  if(stObj.docs&&typeof stObj.docs==="object"){
-    for(const k in stObj.docs){
-      const parts=k.split("_");
-      if(parts.length>=2){
-        const u=+parts[1],m=parts[0];
-        docs[k]=norm(stObj.docs[k],u,m);
-      }
-    }
-  }
-}
-
 
 function runStateSyncQueue(){
   if(syncRunning || STATE_SYNC_CONFLICT || !STATE_SYNC_READY || !GAS_CFG.url) return;
@@ -1707,7 +1702,8 @@ document.addEventListener("input",e=>{
   const k=target.dataset.k;if(!k)return;
   if(!canEditUnit(unit))return;
   const[o,f]=ref(k);o[f]=target.value;
-  refresh();sv();
+  if(target.type!=="text"&&target.tagName!=="TEXTAREA")refresh();
+  sv();
 });
 
 document.addEventListener("change",async e=>{
