@@ -1380,6 +1380,21 @@ function resetStateBeforeHydrate(){
 
 function hydrateFullState(stObj){
   if(!stObj||typeof stObj!=="object")return;
+
+  // Simpan snapshot lintas bulan sebelum state di-reset
+  const prevPermP12={};
+  if(typeof PERM_P12==="object"&&PERM_P12){
+    for(const u in PERM_P12){
+      if(Array.isArray(PERM_P12[u]))prevPermP12[u]=PERM_P12[u].map(x=>Object.assign({},x));
+    }
+  }
+  const prevFL={};
+  if(typeof FL==="object"&&FL){
+    for(const u in FL){
+      if(Array.isArray(FL[u]))prevFL[u]=FL[u].map(x=>Object.assign({},x));
+    }
+  }
+
   resetStateBeforeHydrate();
 
   if(stObj.UL&&typeof stObj.UL==="object"){
@@ -1402,11 +1417,46 @@ function hydrateFullState(stObj){
     for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
   }
   if(stObj.FL&&typeof stObj.FL==="object"){
-    for(const u in stObj.FL)if(Array.isArray(stObj.FL[u]))FL[u]=stObj.FL[u];
+    for(const u in stObj.FL){
+      if(Array.isArray(stObj.FL[u])){
+        FL[u]=stObj.FL[u].length?stObj.FL[u]:(prevFL[u]||[]);
+      }
+    }
   }
-  if(stObj.PERM_P12&&typeof stObj.PERM_P12==="object"){
-    for(const u in stObj.PERM_P12)if(Array.isArray(stObj.PERM_P12[u]))PERM_P12[u]=stObj.PERM_P12[u];
-  }
+
+  const allP12Keys=new Set([
+    ...Object.keys(prevPermP12),
+    ...Object.keys((stObj.PERM_P12&&typeof stObj.PERM_P12==="object")?stObj.PERM_P12:{})
+  ]);
+  allP12Keys.forEach(u=>{
+    const oldList=Array.isArray(prevPermP12[u])?prevPermP12[u]:[];
+    const nextList=(stObj.PERM_P12&&Array.isArray(stObj.PERM_P12[u]))?stObj.PERM_P12[u]:null;
+
+    if(nextList===null){
+      if(oldList.length)PERM_P12[u]=oldList;
+      return;
+    }
+    if(nextList.length===0&&oldList.length>0){
+      PERM_P12[u]=oldList;
+      return;
+    }
+
+    const byKey=new Map();
+    oldList.forEach((emp,i)=>{
+      const k=String((emp&&(emp.nik||emp.id||emp.nama||emp.name))||`old_${i}`).trim().toUpperCase();
+      byKey.set(k,Object.assign({},emp));
+    });
+    nextList.forEach((emp,i)=>{
+      const k=String((emp&&(emp.nik||emp.id||emp.nama||emp.name))||`next_${i}`).trim().toUpperCase();
+      const prevEmp=byKey.get(k)||{};
+      byKey.set(k,Object.assign({},prevEmp,emp,{
+        f:(emp&&emp.f)||prevEmp.f||"",
+        d:(emp&&emp.d)||prevEmp.d||""
+      }));
+    });
+    PERM_P12[u]=Array.from(byKey.values());
+  });
+
   if(stObj.docs&&typeof stObj.docs==="object"){
     for(const k in stObj.docs){
       const parts=k.split("_");
@@ -1417,6 +1467,7 @@ function hydrateFullState(stObj){
     }
   }
 }
+
 
 function runStateSyncQueue(){
   if(syncRunning || STATE_SYNC_CONFLICT || !STATE_SYNC_READY || !GAS_CFG.url) return;
@@ -1546,13 +1597,36 @@ async function saveCompletedPointToDrive(p,u=unit){
     return false;
   }
   const pFolder=poinFolderName(p);
-  msg(`Menyusun PDF & lampiran Poin ${p} ke folder ULP ${UN[u]} / ${$("#bln").value} / ${pFolder}...`);
-  const built=await buildPdfDoc(p,u);
+  const blnVal=$("#bln").value;
+  msg(`Menyusun PDF & lampiran Poin ${p} ke folder ULP ${UN[u]} / ${blnVal} / ${pFolder}...`);
+
+  let built=await buildPdfDoc(p,u);
   if(!built)return false;
-  const pdfBlob=built.P.output("blob");
+  let pdfBlob=built.P.output("blob");
+
   if(pdfBlob.size>2097152){
-    msg(`Peringatan: Ukuran PDF Poin ${p} (${szf(pdfBlob.size)}) melebihi 2 MB. Kurangi jumlah/ukuran foto agar di bawah 2 MB.`);
+    for(const level of [1,2,3]){
+      try{
+        const retry=await buildPdfDoc(p,u,{compressLevel:level});
+        if(!retry||!retry.P)break;
+        const retryBlob=retry.P.output("blob");
+        if(retryBlob.size<pdfBlob.size){
+          built=retry;
+          pdfBlob=retryBlob;
+        }
+        if(pdfBlob.size<=2097152)break;
+      }catch(_){
+        break;
+      }
+    }
   }
+
+  if(pdfBlob.size>2097152){
+    msg(`Peringatan: Ukuran PDF Poin ${p} (${szf(pdfBlob.size)}) masih melebihi 2 MB. Kurangi jumlah/ukuran foto agar di bawah 2 MB.`);
+  }else if(built._compressed){
+    msg(`PDF Poin ${p} dikompresi otomatis menjadi ${szf(pdfBlob.size)} (< 2 MB).`);
+  }
+
   const b64Pdf=await blobToB64(pdfBlob);
 
   const rawAtts=collectPointAttachments(p,u),attachments=[];
@@ -1575,7 +1649,7 @@ async function saveCompletedPointToDrive(p,u=unit){
     const resp=await callGAS({
       action:"saveCompletedPointFile",
       unitName:"ULP "+UN[u],
-      bulan:$("#bln").value,
+      bulan:blnVal,
       poin:p,
       poinTitle:PT[p],
       poinFolder:pFolder,
@@ -1587,7 +1661,7 @@ async function saveCompletedPointToDrive(p,u=unit){
     });
     if(resp&&resp.ok){
       const extraInfo=attachments.length?` (+ ${attachments.length} file lampiran asli)`:"";
-      msg(`Tersimpan di Google Drive: ${GAS_CFG.rootFolder} / ULP ${UN[u]} / ${$("#bln").value} / ${pFolder} / ${built.name}${extraInfo}`);
+      msg(`Tersimpan di Google Drive: ${GAS_CFG.rootFolder} / ULP ${UN[u]} / ${blnVal} / ${pFolder} / ${built.name}${extraInfo}`);
       return true;
     }else{
       msg("Google Drive menolak penyimpanan: "+(resp&&resp.error?resp.error:"Status belum lengkap"));
@@ -1600,6 +1674,7 @@ async function saveCompletedPointToDrive(p,u=unit){
     return false;
   }
 }
+
 
 /* ================= MEDIA COMPRESSION & EVENT HANDLERS ================= */
 let sw=null;
