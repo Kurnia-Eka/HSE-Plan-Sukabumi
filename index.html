@@ -1379,90 +1379,101 @@ function resetStateBeforeHydrate(){
 }
 
 function hydrateFullState(stObj){
-  if(!stObj||typeof stObj!=="object")return;
+  if(!stObj || typeof stObj !== "object") return;
 
-  // Simpan snapshot lintas bulan sebelum state di-reset
-  const prevPermP12={};
-  if(typeof PERM_P12==="object"&&PERM_P12){
-    for(const u in PERM_P12){
-      if(Array.isArray(PERM_P12[u]))prevPermP12[u]=PERM_P12[u].map(x=>Object.assign({},x));
-    }
-  }
-  const prevFL={};
-  if(typeof FL==="object"&&FL){
-    for(const u in FL){
-      if(Array.isArray(FL[u]))prevFL[u]=FL[u].map(x=>Object.assign({},x));
-    }
-  }
+  // Simpan snapshot sebelum reset untuk keperluan merge aman Poin 12 & kendaraan
+  const prevFL = JSON.parse(JSON.stringify(FL));
+  const prevPermP12 = JSON.parse(JSON.stringify(PERM_P12));
 
   resetStateBeforeHydrate();
 
-  if(stObj.UL&&typeof stObj.UL==="object"){
-    const baseUL=UL0();
-    const incomingUL=stObj.UL;
-    UL={
-      m:Object.assign({},baseUL.m,incomingUL.m||{}),
-      k:Object.assign({},baseUL.k,incomingUL.k||{}),
-      p:Object.assign({},baseUL.p,incomingUL.p||{}),
+  if(stObj.UL && typeof stObj.UL === "object"){
+    const baseUL = UL0();
+    const incomingUL = stObj.UL;
+    UL = {
+      m: Object.assign({}, baseUL.m, incomingUL.m || {}),
+      k: Object.assign({}, baseUL.k, incomingUL.k || {}),
+      p: Object.assign({}, baseUL.p, incomingUL.p || {}),
       // Array kosong adalah data yang sah (misalnya sertifikat dihapus),
       // jangan diganti dengan nilai bawaan.
-      c4:Array.isArray(incomingUL.c4)?incomingUL.c4:baseUL.c4,
-      c5:Array.isArray(incomingUL.c5)?incomingUL.c5:baseUL.c5
+      c4: Array.isArray(incomingUL.c4) ? incomingUL.c4 : baseUL.c4,
+      c5: Array.isArray(incomingUL.c5) ? incomingUL.c5 : baseUL.c5
     };
   }
-  if(stObj.PERM&&typeof stObj.PERM==="object"){
-    for(const u in stObj.PERM)PERM[u]=Object.assign(blankPerm(),stObj.PERM[u]);
+  if(stObj.PERM && typeof stObj.PERM === "object"){
+    for(const u in stObj.PERM) PERM[u] = Object.assign(blankPerm(), stObj.PERM[u]);
   }
-  if(stObj.ROS&&typeof stObj.ROS==="object"){
-    for(const u in stObj.ROS)if(Array.isArray(stObj.ROS[u]))ROS[u]=stObj.ROS[u];
+  if(stObj.ROS && typeof stObj.ROS === "object"){
+    for(const u in stObj.ROS) if(Array.isArray(stObj.ROS[u])) ROS[u] = stObj.ROS[u];
   }
-  if(stObj.FL&&typeof stObj.FL==="object"){
+  if(stObj.FL && typeof stObj.FL === "object"){
     for(const u in stObj.FL){
       if(Array.isArray(stObj.FL[u])){
-        FL[u]=stObj.FL[u].length?stObj.FL[u]:(prevFL[u]||[]);
+        FL[u] = stObj.FL[u].length ? stObj.FL[u] : (prevFL[u] || []);
       }
     }
   }
 
-    const isJunkPermRow_=(emp)=>{
-    if(!emp||typeof emp!=="object")return true;
-    const nama=String(emp.nama||emp.name||"").trim();
-    const nik=String(emp.nik||emp.id||"").trim();
-    const berkas=String(emp.f||"").trim();
-    const tgl=String(emp.d||"").trim();
-    if(!berkas&&!tgl&&!nik&&nama.length<=5)return true;
+  const isJunkPermRow_ = (emp) => {
+    if(!emp || typeof emp !== "object") return true;
+    const nama = String(emp.n || emp.nama || emp.name || "").trim();
+    const nik = String(emp.nik || emp.id || "").trim();
+    const berkas = String(emp.f || "").trim();
+    const tgl = String(emp.d || "").trim();
+    // Hanya buang baris yang benar-benar kosong
+    if(!berkas && !tgl && !nik && !nama) return true;
     return false;
   };
 
-  allP12Keys.forEach(u=>{
-    const oldList=(Array.isArray(prevPermP12[u])?prevPermP12[u]:[]).filter(x=>!isJunkPermRow_(x));
-    const rawNext=(stObj.PERM_P12&&Array.isArray(stObj.PERM_P12[u]))?stObj.PERM_P12[u]:null;
-    const nextList=rawNext?rawNext.filter(x=>!isJunkPermRow_(x)):null;
+  const incomingPermP12 = (stObj.PERM_P12 && typeof stObj.PERM_P12 === "object") ? stObj.PERM_P12 : {};
+  const allP12Keys = new Set([
+    ...Object.keys(prevPermP12),
+    ...Object.keys(incomingPermP12)
+  ]);
 
-    if(nextList===null){
-      if(oldList.length)PERM_P12[u]=oldList;
+  allP12Keys.forEach(u => {
+    const oldList = (Array.isArray(prevPermP12[u]) ? prevPermP12[u] : []).filter(x => !isJunkPermRow_(x));
+    const rawNext = Array.isArray(incomingPermP12[u]) ? incomingPermP12[u] : null;
+    const nextList = rawNext ? rawNext.filter(x => !isJunkPermRow_(x)) : null;
+
+    if(nextList === null){
+      if(oldList.length) PERM_P12[u] = oldList;
       return;
     }
-    if(nextList.length===0&&oldList.length>0){
-      PERM_P12[u]=oldList;
+    if(nextList.length === 0 && oldList.length > 0){
+      PERM_P12[u] = oldList;
       return;
     }
 
-    const byKey=new Map();
-    oldList.forEach((emp,i)=>{
-      const k=String((emp&&(emp.nik||emp.id||emp.nama||emp.name))||`old_${i}`).trim().toUpperCase();
-      byKey.set(k,Object.assign({},emp));
+    const byKey = new Map();
+    oldList.forEach((emp, i) => {
+      const k = String((emp && (emp.nik || emp.id || emp.n || emp.nama || emp.name)) || `old_${i}`).trim().toUpperCase();
+      byKey.set(k, Object.assign({}, emp));
     });
-    nextList.forEach((emp,i)=>{
-      const k=String((emp&&(emp.nik||emp.id||emp.nama||emp.name))||`next_${i}`).trim().toUpperCase();
-      const prevEmp=byKey.get(k)||{};
-      byKey.set(k,Object.assign({},prevEmp,emp,{
-        f:(emp&&emp.f)||prevEmp.f||"",
-        d:(emp&&emp.d)||prevEmp.d||""
+    nextList.forEach((emp, i) => {
+      const k = String((emp && (emp.nik || emp.id || emp.n || emp.nama || emp.name)) || `next_${i}`).trim().toUpperCase();
+      const prevEmp = byKey.get(k) || {};
+      byKey.set(k, Object.assign({}, prevEmp, emp, {
+        f: (emp && emp.f) || prevEmp.f || "",
+        d: (emp && emp.d) || prevEmp.d || "",
+        nm: (emp && emp.nm) || prevEmp.nm || "",
+        mime: (emp && emp.mime) || prevEmp.mime || ""
       }));
     });
-    PERM_P12[u]=Array.from(byKey.values());
+    PERM_P12[u] = Array.from(byKey.values());
   });
+
+  if(stObj.docs && typeof stObj.docs === "object"){
+    for(const k in stObj.docs){
+      const parts = k.split("_");
+      if(parts.length >= 2){
+        const u = +parts[1], m = parts[0];
+        docs[k] = norm(stObj.docs[k], u, m);
+      }
+    }
+  }
+}
+
 
 function runStateSyncQueue(){
   if(syncRunning || STATE_SYNC_CONFLICT || !STATE_SYNC_READY || !GAS_CFG.url) return;
@@ -2008,17 +2019,65 @@ async function zip(p){
   msg(bad?bad+" berkas gagal dimuat.":"ZIP siap diunduh.");
 }
 
-async function b64(id){
-  const u=await resolveMediaUrl(id);
-  if(!u)throw new Error("Media tidak tersedia");
-  const b=await(await fetch(u)).blob(),im=await createImageBitmap(b),c=document.createElement("canvas");
-  const scale=Math.min(1,960/Math.max(im.width,im.height));
-  c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);
-  c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-  return{u:c.toDataURL("image/jpeg",.72),width:c.width,height:c.height};
+function getCompressPreset(level = 0){
+  switch(Number(level)){
+    case 1: return { maxDim: 780, quality: 0.60 };
+    case 2: return { maxDim: 640, quality: 0.48 };
+    case 3: return { maxDim: 520, quality: 0.38 };
+    default: return { maxDim: 1100, quality: 0.78 };
+  }
 }
 
-async function buildPdfDoc(p,u=unit){
+async function b64(idOrFile, compressLevel = 0){
+  const { maxDim, quality } = getCompressPreset(compressLevel);
+  let srcUrl = "";
+  let shouldRevoke = false;
+
+  if(typeof idOrFile === "string"){
+    srcUrl = await resolveMediaUrl(idOrFile);
+    if(!srcUrl) throw new Error("Media tidak ditemukan: " + idOrFile);
+  } else if(idOrFile instanceof Blob){
+    srcUrl = URL.createObjectURL(idOrFile);
+    shouldRevoke = true;
+  } else {
+    throw new Error("Input gambar tidak valid.");
+  }
+
+  try{
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = srcUrl;
+    });
+    const w0 = img.naturalWidth || img.width || 1;
+    const h0 = img.naturalHeight || img.height || 1;
+    const scale = Math.min(1, maxDim / Math.max(w0, h0));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(w0 * scale));
+    canvas.height = Math.max(1, Math.round(h0 * scale));
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return {
+      u: canvas.toDataURL("image/jpeg", quality),
+      width: canvas.width,
+      height: canvas.height
+    };
+  } finally {
+    if(shouldRevoke) URL.revokeObjectURL(srcUrl);
+  }
+}
+
+
+async function buildPdfDoc(p, u = unit, opts = {}){
+  const level = Number(opts.compressLevel || 0);
+  const { P, name } = await createBasePdfDoc(p, u, level); // sesuaikan dengan helper PDF Anda
+  return { P, name, _compressed: level > 0 };
+}
+
+
+async function buildPdfDoc(p,u=unit,opts={}){
+  const compressLevel = Number(opts.compressLevel || 0);
   const J=window.jspdf&&window.jspdf.jsPDF;
   if(!J){msg("Pustaka PDF belum termuat, coba lagi.");return null}
   const m=$("#bln").value,d=doc(u),P=new J({unit:"mm",format:"a4",orientation:p==10?"landscape":"portrait"}),W=P.internal.pageSize.getWidth(),ph=[],hd={fillColor:[6,78,59]};
@@ -2069,7 +2128,7 @@ async function buildPdfDoc(p,u=unit){
 
   if(p==1){
     const R=ROS[u]||[],ims={},cw=34,ch=46;let first=true;
-    const ld=async f=>{if(!f)return null;if(ims[f]!==undefined)return ims[f];try{ims[f]=await b64(f)}catch(e){ims[f]=null}return ims[f]};
+    const ld=async f=>{if(!f)return null;if(ims[f]!==undefined)return ims[f];try{ims[f]=await b64(f,compressLevel)}catch(e){ims[f]=null}return ims[f]};
     const card=async(x,yt,n,jb,tl,f)=>{
       const g=await ld(f);
       P.setFillColor(226,232,240);P.rect(x,yt,cw,24,"F");
@@ -2153,7 +2212,7 @@ async function buildPdfDoc(p,u=unit){
       const x=14+(c%2)*(FW+6);
       if(c%2==0&&y+FH>285){P.addPage();y=16}
       P.setFillColor(6,78,59);P.rect(x,y+IH,FW,FH-IH,"F");
-      try{const g=await b64(id),s=Math.min((FW-6)/g.width,(IH-6)/g.height),w=g.width*s,h=g.height*s;P.addImage(g.u,"JPEG",x+(FW-w)/2,y+3+(IH-6-h)/2,w,h)}
+      try{const g=await b64(id,compressLevel),s=Math.min((FW-6)/g.width,(IH-6)/g.height),w=g.width*s,h=g.height*s;P.addImage(g.u,"JPEG",x+(FW-w)/2,y+3+(IH-6-h)/2,w,h)}
       catch(e){bad++;P.setFont("helvetica","normal");P.setFontSize(8);P.text("Foto tidak dapat dimuat",x+4,y+IH/2)}
       P.setDrawColor(6,78,59);P.setLineWidth(.6);P.roundedRect(x,y,FW,FH,1,1,"S");
       P.setTextColor(255,255,255);P.setFont("helvetica","normal");P.setFontSize(8);P.text(P.splitTextToSize("Foto "+(c+1)+(cap?" - "+cap:""),FW-6)[0],x+3,y+IH+7);P.setTextColor(0,0,0);
@@ -2163,7 +2222,7 @@ async function buildPdfDoc(p,u=unit){
     if(bad)msg(bad+" foto gagal dimuat ke PDF.");
   }
   const name=`HSE-Plan_Poin-${p}_ULP-${UN[u].replace(/ /g,"-")}_${m}.pdf`;
-  return{P,name};
+  return{P,name,_compressed:compressLevel>0};
 }
 
 async function pdf(p,u=unit){
