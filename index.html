@@ -852,7 +852,7 @@ const COLS={
   "p11.o":[["Nama","n","t"],["Jabatan","j","t"],["Tugas","t","t"]],
   "p11.m":[["Tanggal","d","date"],["Jenis limbah","n","t"],["Jumlah","v","t"],["Penanganan akhir","t","s",TUJ],["Petugas","o","t"],["Status","s","s",["Belum ditangani","Sudah ditangani"],"Belum ditangani"]],
   "H":[["Nama","n","t"],["Jabatan","j","s",JAB,"Petugas"],["Tanggal surat","d","date"],["Berlaku sampai","","bs"],["Status","","stt"],["Berkas surat","f","photo"]],
-  "p13.k":[["Jenis","j","s",["Mobil","Motor"],"Mobil"],["No. Pol","p","t"],["Regu","g","t"],["No. Rangka","r","t"],["No. Mesin","e","t"],["No. STNK","n","t"],["Tgl STNK","d","date"],["Berlaku sampai","b","date"]],
+  "p13.k":[["Jenis","j","s",["Mobil","Motor"],"Mobil"],["No. Pol","p","t"],["Regu","g","t"],["No. Rangka","r","t"],["No. Mesin","e","t"],["No. STNK","n","t"],["Tgl STNK","d","date"],["Berlaku sampai","b","date"],["Kondisi","k","s",["Baik","Perlu Perbaikan","Tidak Layak"],"Baik"],["Foto kondisi","fk","f"]],
   "p13.d":[["No. Pol","p","pol_edit"],["Nama driver","n","t"],["SIM berlaku sampai","b","date"],["Foto SIM","f","photo"]],
   "p13.s":[["No. Pol","p","pol"],["Tanggal service","d","date"],["Perbaikan yang dilakukan","n","t"],["Foto eviden","f","photos"]]
 };
@@ -2198,7 +2198,24 @@ async function buildPdfDoc(p,u=unit,opts={}){
       if(x.f&&!isPdfAsset(x,x.f))ph.push([x.f,x.n]);
     });
   }
-  if(p==13){S("A. Daftar kendaraan");T(["Jenis","No. Pol","Regu","No. Rangka","No. Mesin","No. STNK","Tgl STNK","Berlaku sampai"],d.p13.k.map(x=>[x.j,x.p,x.g,x.r,x.e,x.n,fd(x.d),fd(x.b)]));S("B. Lisensi pengemudi");T(["No. Pol","Nama driver","SIM berlaku sampai"],d.p13.d.map(x=>[x.p,x.n,fd(x.b)]));S("C. Service kendaraan");T(["No. Pol","Tanggal","Perbaikan yang dilakukan"],d.p13.s.map(x=>[x.p,fd(x.d),x.n]));d.p13.d.forEach(x=>x.f&&ph.push([x.f,"SIM "+x.n]));d.p13.s.forEach(x=>x.f.forEach(f=>ph.push([f,"Service "+x.p])))}
+    if(p==13){
+    S("A. Daftar kendaraan");
+    T(["Jenis","No. Pol","Regu","No. Rangka","No. Mesin","No. STNK","Tgl STNK","Berlaku sampai","Kondisi"],d.p13.k.map(x=>[x.j,x.p,x.g,x.r,x.e,x.n,fd(x.d),fd(x.b),x.k||"-"]));
+    S("B. Lisensi pengemudi");
+    T(["No. Pol","Nama driver","SIM berlaku sampai"],d.p13.d.map(x=>[x.p,x.n,fd(x.b)]));
+    S("C. Service kendaraan");
+    T(["No. Pol","Tanggal","Perbaikan yang dilakukan"],d.p13.s.map(x=>[x.p,fd(x.d),x.n]));
+    d.p13.k.forEach(x=>{
+      const lbl="Kondisi "+(x.p||x.j||"Kendaraan")+(x.k?" ("+x.k+")":"");
+      if(Array.isArray(x.fk))x.fk.forEach(f=>f&&ph.push([f,lbl]));
+      else if(x.fk)ph.push([x.fk,lbl]);
+    });
+    d.p13.d.forEach(x=>x.f&&ph.push([x.f,"SIM "+x.n]));
+    d.p13.s.forEach(x=>{
+      if(Array.isArray(x.f))x.f.forEach(f=>ph.push([f,"Service "+x.p]));
+      else if(x.f)ph.push([x.f,"Service "+x.p]);
+    });
+  }
   if(p==14){const R=d.p14.r.slice().sort((a,b)=>(a.d||"").localeCompare(b.d||""));T(["No","Tanggal","Kegiatan","Keterangan / topik"],R.map((x,i)=>[i+1,fd(x.d),x.j,x.n]));R.forEach(x=>x.f.forEach(f=>ph.push([f,fd(x.d)+" "+x.j])))}
   if(p==15){sync15(d,u);T(["No","Nama ULP","Jenis objek","Identitas","Tanggal","Kondisi","Keterangan"],d.p15.r.map((x,i)=>[i+1,UN[u],x.a?"Kendaraan":x.t,x.a?vlu(x.p,u):x.i,fd(x.d),x.k,x.n]));d.p15.r.forEach(x=>x.f.forEach(f=>ph.push([f,x.a?x.p:x.i])))}
   if(p==16){sync16(d,u);T(["No","Jenis rambu","Jumlah","Lokasi penempatan","Kondisi"],d.p16.r.map((x,i)=>[i+1,x.t,x.v,x.a?vlu(x.p,u):x.l,x.k]));d.p16.r.forEach(x=>x.f.forEach(f=>ph.push([f,x.a?x.p:x.l])))}
