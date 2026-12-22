@@ -642,7 +642,7 @@ function norm(x,u,m){
   x.p11.a=x.p11.a||DA.map(([n,f])=>({n,f,j:"1"}));
   x.p11.o=x.p11.o||[];x.p11.m=x.p11.m||[];x.p11.f=x.p11.f||[];
   x.p12=x.p12||{};x.p12.r=getPermP12(u);
-  x.p13=x.p13||{};x.p13.k=FL[u]||(FL[u]=[]);x.p13.d=x.p13.d||[];x.p13.s=x.p13.s||[];
+  x.p13=x.p13||{};x.p13.k=FL[u]||(FL[u]=[]);x.p13.c=Array.isArray(x.p13.c)?x.p13.c:[];x.p13.d=x.p13.d||[];x.p13.s=x.p13.s||[];
   x.p14=x.p14||{};x.p14.r=x.p14.r||[];
   x.p15=x.p15||{};x.p15.r=x.p15.r||[];
   x.p16=x.p16||{};x.p16.r=x.p16.r||[];
@@ -852,7 +852,7 @@ const COLS={
   "p11.o":[["Nama","n","t"],["Jabatan","j","t"],["Tugas","t","t"]],
   "p11.m":[["Tanggal","d","date"],["Jenis limbah","n","t"],["Jumlah","v","t"],["Penanganan akhir","t","s",TUJ],["Petugas","o","t"],["Status","s","s",["Belum ditangani","Sudah ditangani"],"Belum ditangani"]],
   "H":[["Nama","n","t"],["Jabatan","j","s",JAB,"Petugas"],["Tanggal surat","d","date"],["Berlaku sampai","","bs"],["Status","","stt"],["Berkas surat","f","photo"]],
-  "p13.k":[["Jenis","j","s",["Mobil","Motor"],"Mobil"],["No. Pol","p","t"],["Regu","g","t"],["No. Rangka","r","t"],["No. Mesin","e","t"],["No. STNK","n","t"],["Tgl STNK","d","date"],["Berlaku sampai","b","date"],["Kondisi","k","s",["Baik","Perlu Perbaikan","Tidak Layak"],"Baik"],["Foto kondisi","fk","f"]],
+  "p13.k":[["Jenis","j","s",["Mobil","Motor"],"Mobil"],["No. Pol","p","t"],["Regu","g","t"],["No. Rangka","r","t"],["No. Mesin","e","t"],["No. STNK","n","t"],["Tgl STNK","d","date"],["Berlaku sampai","b","date"]],
   "p13.d":[["No. Pol","p","pol_edit"],["Nama driver","n","t"],["SIM berlaku sampai","b","date"],["Foto SIM","f","photo"]],
   "p13.s":[["No. Pol","p","pol"],["Tanggal service","d","date"],["Perbaikan yang dilakukan","n","t"],["Foto eviden","f","photos"]]
 };
@@ -1024,8 +1024,123 @@ function f12(){
 function f13(){
   return head()
     +cd("A. Daftar kendaraan",`<div class="mu" style="margin-bottom:8px">Data kendaraan terisi otomatis dan tersimpan permanen. Jika kendaraan pindah unit, pilih Pindahkan ke unit tujuan pada barisnya.</div>`+grid("p13.k","Tambah kendaraan"))
+    +cd("A2. Pemeriksaan fisik kendaraan",`<div class="mu" style="margin-bottom:8px">Otomatis 1 baris per kendaraan dari Bagian A. Isi kondisi, tanggal periksa, catatan, dan foto fisik.</div>`+renderP13KondisiGrid())
     +cd("B. Lisensi pengemudi",`<div class="mu" style="margin-bottom:8px">Nomor Polisi dapat diketik langsung atau dipilih dari daftar kendaraan Bagian A.</div>`+grid("p13.d","Tambah pengemudi"))
     +cd("C. Monitoring service kendaraan",`<div class="mu" style="margin-bottom:8px">Diisi hanya jika service dilakukan pada bulan ini.</div>`+grid("p13.s","Tambah catatan service"));
+}
+function keyKendaraan_(row){
+  return String((row && (row.id || row.p || `${row.j||""}_${row.r||""}_${row.e||""}`)) || "").trim().toUpperCase();
+}
+
+function getP13UnitData_(){
+  return doc(unit);
+}
+
+function syncP13KondisiRows(){
+  const d = getP13UnitData_();
+  if(!d) return [];
+  if(!d.p13) d.p13 = {k:[], c:[], o:[], m:[]};
+  const vehList = Array.isArray(d.p13.k) ? d.p13.k : [];
+  if(!Array.isArray(d.p13.c)) d.p13.c = [];
+  const keyOf = (v) => String((v && (v.p || v.j)) || "").trim().toUpperCase();
+  const prevMap = new Map();
+  d.p13.c.forEach(item => {
+    const k = keyOf(item);
+    if(k) prevMap.set(k, item);
+  });
+  const nextRows = vehList.map((v, idx) => {
+    const k = keyOf(v);
+    const old = (k && prevMap.get(k)) || d.p13.c[idx] || {};
+    return {
+      j: v.j || old.j || "",
+      p: v.p || old.p || "",
+      tgl: old.tgl || "",
+      kondisi: old.kondisi || "Baik",
+      catatan: old.catatan || "",
+      fk: old.fk || "",
+      fkNm: old.fkNm || ""
+    };
+  });
+  d.p13.c = nextRows;
+  return d.p13.c;
+}
+
+function setP13Kondisi(idx, field, val){
+  if(!canEditUnit(unit))return;
+  const rows = syncP13KondisiRows();
+  if(!rows[idx]) return;
+  rows[idx][field] = val;
+  refresh();
+  saveAllState();
+}
+
+async function uploadP13KondisiFoto(idx, inputEl){
+  const file = inputEl && inputEl.files && inputEl.files[0];
+  inputEl.value = "";
+  if(!file) return;
+  if(!canEditUnit(unit)){msg("Akses ditolak.");return;}
+  const rows = syncP13KondisiRows();
+  if(!rows[idx]) return;
+  try{
+    msg("Mengompres & mengunggah foto kondisi kendaraan...");
+    const packed = await pack(file);
+    const outName = (file.name || "foto_kondisi").replace(/\.[^.]+$/,".jpg");
+    const id = await uploadAssetToDrive(packed, outName, "image/jpeg", {
+      unit,
+      bulan: $("#bln").value,
+      poin: 13,
+      isComplete: false
+    });
+    rows[idx].fk = id;
+    rows[idx].fkNm = outName;
+    saveAllState();
+    render();
+    msg("Foto kondisi kendaraan berhasil diunggah.");
+  }catch(err){
+    msg("Gagal mengunggah foto kondisi: "+(err&&err.message?err.message:err));
+  }
+}
+
+function clearP13KondisiFoto(idx){
+  if(!canEditUnit(unit))return;
+  const rows = syncP13KondisiRows();
+  if(!rows[idx]) return;
+  rows[idx].fk = "";
+  rows[idx].fkNm = "";
+  saveAllState();
+  render();
+}
+
+function renderP13KondisiGrid(){
+  const rows = syncP13KondisiRows();
+  if(!rows.length){
+    return `<div class="mu">Belum ada kendaraan di Bagian A.</div>`;
+  }
+  const opts = ["Baik", "Perlu Perbaikan", "Tidak Layak"];
+  const body = rows.map((r, i) => `
+    <tr>
+      <td>${esc(r.j || "-")}</td>
+      <td><b>${esc(r.p || "-")}</b></td>
+      <td><input class="in" type="date" value="${esc(r.tgl)}" onchange="setP13Kondisi(${i},'tgl',this.value)"></td>
+      <td>
+        <select class="in" onchange="setP13Kondisi(${i},'kondisi',this.value)">
+          ${opts.map(o => `<option value="${o}" ${r.kondisi===o?"selected":""}>${o}</option>`).join("")}
+        </select>
+      </td>
+      <td><input class="in" type="text" value="${esc(r.catatan)}" placeholder="Catatan pemeriksaan" onchange="setP13Kondisi(${i},'catatan',this.value)"></td>
+      <td>
+        <div class="row" style="gap:6px">
+          <input type="file" accept="image/*" onchange="uploadP13KondisiFoto(${i},this)" style="max-width:190px">
+          ${r.fk ? `<img class="ph" data-blob="${esc(r.fk)}" alt="Foto kondisi"> <button type="button" onclick="clearP13KondisiFoto(${i})">Hapus</button>` : ""}
+        </div>
+        ${r.fk ? `<div class="mu">Terlampir: ${esc(r.fkNm || "foto")}</div>` : ""}
+      </td>
+    </tr>
+  `).join("");
+
+  return `<div class="tw"><table style="min-width:860px"><thead><tr>
+    <th>Jenis</th><th>No. Pol</th><th>Tgl Periksa</th><th>Kondisi</th><th>Catatan</th><th>Foto Kondisi</th>
+  </tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 const KG=["Safety briefing","Tool box meeting","Safety meeting / rapat K3","Inspeksi"];
@@ -2068,14 +2183,6 @@ async function b64(idOrFile, compressLevel = 0){
   }
 }
 
-
-async function buildPdfDoc(p, u = unit, opts = {}){
-  const level = Number(opts.compressLevel || 0);
-  const { P, name } = await createBasePdfDoc(p, u, level); // sesuaikan dengan helper PDF Anda
-  return { P, name, _compressed: level > 0 };
-}
-
-
 async function buildPdfDoc(p,u=unit,opts={}){
   const compressLevel = Number(opts.compressLevel || 0);
   const J=window.jspdf&&window.jspdf.jsPDF;
@@ -2167,8 +2274,8 @@ async function buildPdfDoc(p,u=unit,opts={}){
   const sz=b=>(b/1048576).toFixed(1).replace(".",",")+" MB",cnt=t=>{P.setFont("helvetica","bold");P.setFontSize(10);P.setTextColor(0,0,0);P.text(t,14,y);y+=6};
   if(p==2){const F=PM(u).p2;T(["No","Nama berkas","Ukuran","Tanggal unggah"],F.map((x,i)=>[i+1,x.nm,sz(x.sz),fd(x.d)]));cnt("Jumlah file: "+F.length+" (minimal 2)")}
   if(p==3){const S3=PM(u).p3;T(["No","Dokumen","Nama berkas","Ukuran","Tanggal unggah"],S3.map((x,i)=>[i+1,x.t,x.id?x.nm:"Belum ada berkas",x.id?sz(x.sz):"-",x.id?fd(x.d):"-"]));cnt("Jumlah file: "+S3.filter(x=>x.id).length+" dari "+S3.length+" dokumen")}
-  if(p==4){const c=UL.c4[0];T(["Nama Pengawas K3","Dokumen","Nama berkas","Status"],[[UL.p.n,c.l,c.id?c.nm:"Belum ada",c.id?"Terunggah":"Belum ada"]])}
-  if(p==5){const c=UL.c5[0],exp=addy3(c.t);T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Status"],[[UL.k.n,c.l,c.id?c.nm:"Belum ada",fd(c.t),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":"Kedaluwarsa"]])}
+  if(p==4){const c=(UL.c4&&UL.c4[0])||{l:"-",id:"",nm:""};T(["Nama Pengawas K3","Dokumen","Nama berkas","Status"],[[UL.p.n||"-",c.l||"-",c.id?c.nm:"Belum ada",c.id?"Terunggah":"Belum ada"]])}
+  if(p==5){const c=(UL.c5&&UL.c5[0])||{l:"-",id:"",nm:"",t:""},exp=addy3(c.t);T(["Nama Pengawas Teknik","Dokumen","Nama berkas","Tanggal Terbit","Status"],[[UL.k.n||"-",c.l||"-",c.id?c.nm:"Belum ada",fd(c.t),!c.id?"Belum ada":!c.t?"Isi tgl terbit":exp>=TD?"Berlaku":"Kedaluwarsa"]])}
   if(p==6){const R=ROS[u]||[];cnt(R.filter(point6RowComplete).length+" dari "+R.length+" pegawai memenuhi ketentuan Poin 6");T(["No","Nama","Jabatan","Nama berkas","Tgl Terbit","Status Sertifikat","Keterangan"],R.map((x,i)=>[i+1,x.n,x.j,x.c&&x.c.id?x.c.nm:"Belum ada",fd(x.c?.t),point6CertStatus(x),x.k||""]))}
   if(p==7){
     T(["No","Nama Unit","Lokasi","Group","Jenis","Status"],d.p7.r.map((x,i)=>[i+1,"ULP "+UN[u],x.l||"",x.g||"",x.j||"",x.s||""]));
@@ -2198,15 +2305,20 @@ async function buildPdfDoc(p,u=unit,opts={}){
       if(x.f&&!isPdfAsset(x,x.f))ph.push([x.f,x.n]);
     });
   }
-    if(p==13){
+      if(p==13){
     S("A. Daftar kendaraan");
-    T(["Jenis","No. Pol","Regu","No. Rangka","No. Mesin","No. STNK","Tgl STNK","Berlaku sampai","Kondisi"],d.p13.k.map(x=>[x.j,x.p,x.g,x.r,x.e,x.n,fd(x.d),fd(x.b),x.k||"-"]));
+    T(["Jenis","No. Pol","Regu","No. Rangka","No. Mesin","No. STNK","Tgl STNK","Berlaku sampai"],d.p13.k.map(x=>[x.j,x.p,x.g,x.r,x.e,x.n,fd(x.d),fd(x.b)]));
+    const condRows=(Array.isArray(d.p13.c)&&d.p13.c.length)
+      ?d.p13.c
+      :d.p13.k.map(x=>({j:x.j,p:x.p,tgl:"",kondisi:"-",catatan:"",fk:""}));
+    S("A2. Pemeriksaan fisik kendaraan");
+    T(["Jenis","No. Pol","Tgl Periksa","Kondisi","Catatan"],condRows.map(x=>[x.j||"-",x.p||"-",fd(x.tgl),x.kondisi||"-",x.catatan||"-"]));
     S("B. Lisensi pengemudi");
     T(["No. Pol","Nama driver","SIM berlaku sampai"],d.p13.d.map(x=>[x.p,x.n,fd(x.b)]));
     S("C. Service kendaraan");
     T(["No. Pol","Tanggal","Perbaikan yang dilakukan"],d.p13.s.map(x=>[x.p,fd(x.d),x.n]));
-    d.p13.k.forEach(x=>{
-      const lbl="Kondisi "+(x.p||x.j||"Kendaraan")+(x.k?" ("+x.k+")":"");
+    condRows.forEach(x=>{
+      const lbl="Kondisi "+(x.p||x.j||"Kendaraan")+(x.kondisi?" ("+x.kondisi+")":"");
       if(Array.isArray(x.fk))x.fk.forEach(f=>f&&ph.push([f,lbl]));
       else if(x.fk)ph.push([x.fk,lbl]);
     });
